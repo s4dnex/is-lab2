@@ -12,24 +12,28 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.List;
 
 @Component
-public class DatabaseFunctionsInitializer {
+public class DatabaseInitializer {
     private final DataSource dataSource;
-    private final Resource script;
-
-    public DatabaseFunctionsInitializer(DataSource dataSource,
-                                        EntityManagerFactory entityManagerFactory,
-                                        @Value("classpath:db/functions.sql") Resource script) {
+    private final List<Resource> scripts;
+    
+    public DatabaseInitializer(DataSource dataSource,
+                               EntityManagerFactory entityManagerFactory,
+                               @Value("classpath:db/functions.sql") Resource functions,
+                               @Value("classpath:db/admin.sql") Resource admin) {
         this.dataSource = dataSource;
-        this.script = script;
+        this.scripts = List.of(functions, admin);
     }
 
     @PostConstruct
-    public void createFunctions() throws SQLException, IOException {
+    public void runScripts() throws SQLException, IOException {
         try (Connection connection = dataSource.getConnection();
              Statement statement = connection.createStatement()) {
-            statement.execute(script.getContentAsString(StandardCharsets.UTF_8));
+            for (Resource script : scripts) {
+                statement.execute(script.getContentAsString(StandardCharsets.UTF_8));
+            }
         }
     }
 }
