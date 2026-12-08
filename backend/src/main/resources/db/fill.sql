@@ -1,16 +1,19 @@
 --   psql -h <host> -d <database> -f fill.sql
 
-with location_rows as (
-    insert into location (name, x, y, z)
-        values ('Kronverksky 49', 59.957, 30.308, 12.5),
+with owner_row as (
+    select id from app_user where role = 'ADMIN' order by id limit 1),
+
+location_rows as (
+    insert into location (owner_id, name, x, y, z)
+        select (select id from owner_row), v.* from (values ('Kronverksky 49', 59.957, 30.308, 12.5),
                ('Lomonosova 9', 59.927, 30.338, 3),
                ('Birzhevaya 14', 59.944, 30.294, -1.25),
-               ('Empty Hall', 0, 0, 0)
+               ('Empty Hall', 0, 0, 0)) as v
         returning id, name),
 
 person_rows as (
-    insert into person (name, eye_color, hair_color, location_id, birthday, weight, passport_id)
-        select p.name, p.eye_color, p.hair_color, l.id, p.birthday::date, p.weight, p.passport_id
+    insert into person (owner_id, name, eye_color, hair_color, location_id, birthday, weight, passport_id)
+        select (select id from owner_row), p.name, p.eye_color, p.hair_color, l.id, p.birthday::date, p.weight, p.passport_id
         from (values ('Anna Volkova', 'GREEN', 'BLACK', 'Kronverksky 49', '2003-04-12', 54, 'AV-100231'),
                      ('Ivan Petrov', 'BLACK', 'BLACK', 'Kronverksky 49', '2002-11-30', 81, 'IP-554120'),
                      ('Maria Smirnova', 'YELLOW', 'ORANGE', 'Kronverksky 49', '2004-01-05', 60, null),
@@ -23,28 +26,28 @@ person_rows as (
         returning id, name),
 
 coordinates_rows as (
-    insert into coordinates (x, y)
-        values (10, 5),
+    insert into coordinates (owner_id, x, y)
+        select (select id from owner_row), v.* from (values (10, 5),
                (-248, 63),
                (0, 0),
                (120, -40),
                (57, 12),
                (-100, 63),
                (999, -500),
-               (3, 3)
+               (3, 3)) as v
         returning id, x, y),
 
 discipline_rows as (
-    insert into discipline (name, self_study_hours, labs_count)
-        values ('Information Systems', 72, 4),
+    insert into discipline (owner_id, name, self_study_hours, labs_count)
+        select (select id from owner_row), v.* from (values ('Information Systems', 72, 4),
                ('Databases', 54, 3),
                ('Programming', 120, 8),
                ('Computer Networks', 36, null),
-               ('Operating Systems', 48, 5)
+               ('Operating Systems', 48, 5)) as v
         returning id, name)
 
-insert into labwork (name, coordinates_id, creation_date, description, difficulty, discipline_id, minimal_point, author_id)
-select w.name, c.id, now() - w.age::interval, w.description, w.difficulty, d.id, w.minimal_point, p.id
+insert into labwork (owner_id, name, coordinates_id, creation_date, description, difficulty, discipline_id, minimal_point, author_id)
+select (select id from owner_row), w.name, c.id, now() - w.age::interval, w.description, w.difficulty, d.id, w.minimal_point, p.id
 from (values ('Lab 1', 10, 5, '14 days', 'Entities, a REST API and a table with filters', 'VERY_EASY', 'Information Systems', 12.5, 'Anna Volkova'),
              ('Lab 1', -248, 63, '13 days', 'Hello world and variables', 'VERY_EASY', 'Programming', 0.1, 'Pavel Sokolov'),
              ('Lab 2', 10, 5, '12 days', 'Transactions and isolation levels', 'INSANE', 'Databases', 20, 'Ivan Petrov'),
