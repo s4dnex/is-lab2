@@ -1,0 +1,49 @@
+description: |
+  A uniqueness rule would be broken: the passport ID of a person, the name of a discipline,
+  or the name of a lab work within its discipline is already taken.
+content:
+  application/problem+json:
+    schema:
+      $ref: "../openapi.yaml#/components/schemas/Problem"
+    examples:
+      passportID:
+        summary: The passport ID is taken
+        value:
+          type: about:blank
+          title: Conflict
+          status: 409
+          detail: A person with this passport ID already exists
+          instance: /api/persons
+          errors:
+            - field: passportID
+              message: A person with this passport ID already exists
+      disciplineName:
+        summary: The name of the discipline is taken
+        value:
+          type: about:blank
+          title: Conflict
+          status: 409
+          detail: A discipline with this name already exists
+          instance: /api/disciplines
+          errors:
+            - field: name
+              message: A discipline with this name already exists
+      labWorkName:
+        summary: The discipline already has a lab work with this name
+        value:
+          type: about:blank
+          title: Conflict
+          status: 409
+          detail: The discipline already has a lab work with this name
+          instance: /api/labworks
+          errors:
+            - field: name
+              message: The discipline already has a lab work with this name
+      concurrentChange:
+        summary: The transaction collided with a concurrent one
+        value:
+          type: about:blank
+          title: Conflict
+          status: 409
+          detail: The data was changed by another user at the same time. Reload it and try again
+          instance: /api/persons

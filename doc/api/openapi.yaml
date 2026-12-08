@@ -1,8 +1,8 @@
 openapi: 3.1.0
 
 info:
-  title: IS Lab 1 API
-  version: 1.0.0
+  title: IS Lab 2 API
+  version: 2.0.0
   description: |
     - All request and response bodies are represented as JSON (`application/json`).
     - Errors are reported as problem details (`application/problem+json`).
@@ -14,6 +14,35 @@ info:
       (e.g. deleting a `Person` deletes all `LabWork`s created by that person).
     - Every successful modification is broadcast to all connected clients through the
       server-sent events stream at `/api/events`.
+    - A created object is answered with `201 Created` and its URI in the `Location` header.
+
+    ## Users and ownership
+
+    - Every endpoint except registration and signing in needs a session: sign in with
+      `POST /api/sessions` and send the `JSESSIONID` cookie it sets. Without it the answer is `401`.
+    - Every object belongs to the user who created it (`owner`). Everyone signed in sees every object.
+      An ordinary user (`USER`) may change and delete only own objects, otherwise the answer is `403`;
+      an administrator (`ADMIN`) may change and delete every object.
+    - An ordinary user may delete an object only if the objects the cascade would delete with it are
+      own too, otherwise the answer is `409`. An administrator deletes them all.
+
+    ## Uniqueness
+
+    Checked by the server, not by database constraints, and answered with `409` and the field:
+    - the passport ID of a person, when it is set;
+    - the name of a discipline;
+    - the name of a lab work within its discipline.
+
+    ## Import
+
+    Lab works are imported from a PNG image with a QR code (`POST /api/imports`, see `ImportFile`),
+    all of them or none. Every import is recorded in the import history (`GET /api/imports`).
+
+    ## Concurrent changes
+
+    Requests of several users at once are isolated by the transaction isolation levels of
+    PostgreSQL. A transaction that collides with a concurrent one is rolled back, and the answer
+    is `409`: the request was correct and may be sent again.
 
 servers:
   - url: http://localhost:8080
@@ -26,6 +55,12 @@ tags:
   - name: Persons
   - name: Locations
   - name: Events
+  - name: Imports
+  - name: Users
+  - name: Sessions
+
+security:
+  - session: [ ]
 
 paths:
   /api/labworks:
@@ -76,7 +111,36 @@ paths:
   /api/events:
     $ref: "./paths/events/stream.yaml"
 
+  /api/imports:
+    $ref: "./paths/imports/collection.yaml"
+
+  /api/imports/{id}:
+    $ref: "./paths/imports/item.yaml"
+
+  /api/users:
+    $ref: "./paths/users/collection.yaml"
+
+  /api/users/{id}:
+    $ref: "./paths/users/item.yaml"
+
+  /api/sessions:
+    $ref: "./paths/sessions/collection.yaml"
+
+  /api/sessions/current:
+    $ref: "./paths/sessions/current.yaml"
+
 components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+      description: The session cookie set by `POST /api/sessions`.
+
+  headers:
+    Location:
+      $ref: "./headers/Location.yaml"
+
   parameters:
     Page:
       $ref: "./parameters/Page.yaml"
@@ -99,6 +163,21 @@ components:
 
     NotFound:
       $ref: "./responses/NotFound.yaml"
+
+    Unauthorized:
+      $ref: "./responses/Unauthorized.yaml"
+
+    Forbidden:
+      $ref: "./responses/Forbidden.yaml"
+
+    Conflict:
+      $ref: "./responses/Conflict.yaml"
+
+    UniquenessConflict:
+      $ref: "./responses/UniquenessConflict.yaml"
+
+    CascadeConflict:
+      $ref: "./responses/CascadeConflict.yaml"
 
   schemas:
     LabWork:
@@ -157,6 +236,42 @@ components:
 
     ChangeEvent:
       $ref: "./schemas/event/ChangeEvent.yaml"
+
+    User:
+      $ref: "./schemas/user/User.yaml"
+
+    Owner:
+      $ref: "./schemas/user/Owner.yaml"
+
+    Role:
+      $ref: "./schemas/user/Role.yaml"
+
+    RegistrationRequest:
+      $ref: "./schemas/user/RegistrationRequest.yaml"
+
+    SessionRequest:
+      $ref: "./schemas/user/SessionRequest.yaml"
+
+    ImportFile:
+      $ref: "./schemas/importing/ImportFile.yaml"
+
+    ImportLabWork:
+      $ref: "./schemas/importing/ImportLabWork.yaml"
+
+    ImportPerson:
+      $ref: "./schemas/importing/ImportPerson.yaml"
+
+    ImportStatus:
+      $ref: "./schemas/importing/ImportStatus.yaml"
+
+    ImportOperation:
+      $ref: "./schemas/importing/ImportOperation.yaml"
+
+    ImportOperationPage:
+      $ref: "./schemas/importing/ImportOperationPage.yaml"
+
+    ImportProblem:
+      $ref: "./schemas/importing/ImportProblem.yaml"
 
     FieldError:
       $ref: "./schemas/error/FieldError.yaml"

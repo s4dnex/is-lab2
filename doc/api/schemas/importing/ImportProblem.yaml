@@ -1,0 +1,17 @@
+allOf:
+  - $ref: "../../openapi.yaml#/components/schemas/Problem"
+  - type: object
+    required: [ errors ]
+    properties:
+      errors:
+        type: array
+        maxItems: 100
+        description: |
+          The errors found in the file. 
+          Empty when the file as a whole cannot be read.
+        items:
+          $ref: "../../openapi.yaml#/components/schemas/FieldError"
+      importId:
+        type: integer
+        format: int64
+        description: Identifier of the operation in the import history, recorded as `FAILED`.

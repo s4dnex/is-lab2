@@ -1,5 +1,5 @@
 type: object
-required: [ id, x, y, z, name ]
+required: [ id, x, y, z, name, owner ]
 properties:
   id:
     type: integer
@@ -16,3 +16,5 @@ properties:
   name:
     type: string
     description: May be empty.
+  owner:
+    $ref: "../../openapi.yaml#/components/schemas/Owner"

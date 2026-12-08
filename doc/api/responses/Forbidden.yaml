@@ -1,0 +1,11 @@
+description: The object belongs to another user. Only its owner or an administrator may change or delete it.
+content:
+  application/problem+json:
+    schema:
+      $ref: "../openapi.yaml#/components/schemas/Problem"
+    example:
+      type: about:blank
+      title: Forbidden
+      status: 403
+      detail: Only the owner or an administrator can change this object
+      instance: /api/labworks/42

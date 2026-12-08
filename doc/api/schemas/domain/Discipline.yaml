@@ -1,5 +1,5 @@
 type: object
-required: [ id, name, selfStudyHours, labsCount ]
+required: [ id, name, selfStudyHours, labsCount, owner ]
 properties:
   id:
     type: integer
@@ -13,3 +13,5 @@ properties:
   labsCount:
     type: [ integer, "null" ]
     format: int64
+  owner:
+    $ref: "../../openapi.yaml#/components/schemas/Owner"

@@ -4,7 +4,7 @@ required: [ entity, action, id, data ]
 properties:
   entity:
     type: string
-    enum: [ LABWORK, COORDINATES, DISCIPLINE, PERSON, LOCATION ]
+    enum: [ LABWORK, COORDINATES, DISCIPLINE, PERSON, LOCATION, IMPORT ]
   action:
     type: string
     enum: [ CREATED, UPDATED, DELETED ]

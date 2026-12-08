@@ -1,0 +1,23 @@
+description: |
+  The deletion would also delete objects of other users, and only an administrator may do that.
+content:
+  application/problem+json:
+    schema:
+      $ref: "../openapi.yaml#/components/schemas/Problem"
+    examples:
+      foreignObjects:
+        summary: Related objects of other users would be deleted
+        value:
+          type: about:blank
+          title: Conflict
+          status: 409
+          detail: "The object cannot be deleted: 2 related object(s) would be deleted with it, and they belong to other users. Only an administrator can delete it"
+          instance: /api/persons/7
+      concurrentChange:
+        summary: The transaction collided with a concurrent one
+        value:
+          type: about:blank
+          title: Conflict
+          status: 409
+          detail: The data was changed by another user at the same time. Reload it and try again
+          instance: /api/persons/7

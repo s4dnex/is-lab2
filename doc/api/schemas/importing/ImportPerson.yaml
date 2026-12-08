@@ -1,0 +1,29 @@
+type: object
+description: |
+  The author of a lab work of an import file.
+required: [ name, eyeColor, hairColor, birthday, weight ]
+additionalProperties: false
+properties:
+  name:
+    type: string
+    minLength: 1
+    description: Must contain at least one non-whitespace character.
+  eyeColor:
+    $ref: "../../openapi.yaml#/components/schemas/Color"
+  hairColor:
+    $ref: "../../openapi.yaml#/components/schemas/Color"
+  location:
+    oneOf:
+      - $ref: "../../openapi.yaml#/components/schemas/LocationRequest"
+      - type: "null"
+  birthday:
+    type: string
+    format: date
+  weight:
+    type: integer
+    format: int32
+    exclusiveMinimum: 0
+  passportID:
+    type: [ string, "null" ]
+    description: |
+      Must not be taken, neither in the system nor by another author of the file.

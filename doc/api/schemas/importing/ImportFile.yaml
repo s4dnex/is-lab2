@@ -1,0 +1,36 @@
+type: object
+description: |
+  The JSON held by an import file. An import file is a PNG image with exactly one QR code. 
+  The QR code holds this JSON, minified, encoded as UTF-8 and compressed by
+  Deflate in the zlib format.
+required: [ format, version, labWorks ]
+additionalProperties: false
+properties:
+  format:
+    const: labwork-import
+  version:
+    const: 1
+  labWorks:
+    type: array
+    minItems: 1
+    maxItems: 500
+    items:
+      $ref: "../../openapi.yaml#/components/schemas/ImportLabWork"
+example:
+  format: labwork-import
+  version: 1
+  labWorks:
+    - name: Lab 1
+      coordinates: { x: 10, y: 20 }
+      description: Sorting algorithms
+      difficulty: INSANE
+      discipline: { name: Algorithms, selfStudyHours: 40, labsCount: 6 }
+      minimalPoint: 12.5
+      author:
+        name: Ivan Petrov
+        eyeColor: GREEN
+        hairColor: BLACK
+        location: { x: 59.957, y: 30.308, z: 12.5, name: Kronverksky 49 }
+        birthday: "2003-04-12"
+        weight: 70
+        passportID: "4010 123456"

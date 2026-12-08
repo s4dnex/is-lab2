@@ -1,0 +1,11 @@
+description: The client has not signed in.
+content:
+  application/problem+json:
+    schema:
+      $ref: "../openapi.yaml#/components/schemas/Problem"
+    example:
+      type: about:blank
+      title: Unauthorized
+      status: 401
+      detail: Sign in to use the system
+      instance: /api/labworks

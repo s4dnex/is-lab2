@@ -1,0 +1,24 @@
+description: |
+  Other users changed the same data at the same time, and the transaction was rolled back. 
+  The request was correct and may be sent again.
+content:
+  application/problem+json:
+    schema:
+      $ref: "../openapi.yaml#/components/schemas/Problem"
+    examples:
+      concurrentChange:
+        summary: The transaction collided with a concurrent one
+        value:
+          type: about:blank
+          title: Conflict
+          status: 409
+          detail: The data was changed by another user at the same time. Reload it and try again
+          instance: /api/labworks/42
+      relatedObjectDeleted:
+        summary: A referenced object was deleted at the same time
+        value:
+          type: about:blank
+          title: Conflict
+          status: 409
+          detail: A related object was changed or deleted by another user at the same time. Reload the data and try again
+          instance: /api/labworks

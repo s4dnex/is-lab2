@@ -12,6 +12,8 @@ get:
         application/json:
           schema:
             $ref: "../../openapi.yaml#/components/schemas/LabWork"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
     '404':
       description: No lab work has a description.
       content:

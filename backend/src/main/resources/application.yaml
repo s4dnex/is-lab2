@@ -1,6 +1,6 @@
 spring:
   application:
-    name: is-lab1
+    name: is-lab2
 
   profiles:
     default: prod
@@ -9,12 +9,31 @@ spring:
     deserialization:
       accept-float-as-int: false
 
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 2MB
+
+  messages:
+    basename: locale/messages
+
   web:
     locale: en
     locale-resolver: fixed
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
 server:
   port: ${PORT:8080}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
 
 app:
   cors:

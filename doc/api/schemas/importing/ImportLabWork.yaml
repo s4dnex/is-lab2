@@ -1,0 +1,31 @@
+type: object
+description: |
+  A lab work of an import file.
+required: [ name, coordinates, minimalPoint, author ]
+additionalProperties: false
+properties:
+  name:
+    type: string
+    minLength: 1
+    description: Must contain at least one non-whitespace character.
+  coordinates:
+    $ref: "../../openapi.yaml#/components/schemas/CoordinatesRequest"
+  description:
+    type: [ string, "null" ]
+  difficulty:
+    oneOf:
+      - $ref: "../../openapi.yaml#/components/schemas/Difficulty"
+      - type: "null"
+  discipline:
+    description: |
+      A new discipline. Its name must not be taken, neither in the system nor by another lab
+      work of the file.
+    oneOf:
+      - $ref: "../../openapi.yaml#/components/schemas/DisciplineRequest"
+      - type: "null"
+  minimalPoint:
+    type: number
+    format: double
+    exclusiveMinimum: 0
+  author:
+    $ref: "../../openapi.yaml#/components/schemas/ImportPerson"

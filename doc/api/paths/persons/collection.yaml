@@ -54,6 +54,8 @@ get:
             $ref: "../../openapi.yaml#/components/schemas/PersonPage"
     '400':
       $ref: "../../openapi.yaml#/components/responses/BadRequest"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
 post:
   tags: [ Persons ]
   operationId: createPerson
@@ -67,9 +69,16 @@ post:
   responses:
     '201':
       description: The person was created.
+      headers:
+        Location:
+          $ref: "../../openapi.yaml#/components/headers/Location"
       content:
         application/json:
           schema:
             $ref: "../../openapi.yaml#/components/schemas/Person"
     '400':
       $ref: "../../openapi.yaml#/components/responses/BadRequest"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    '409':
+      $ref: "../../openapi.yaml#/components/responses/UniquenessConflict"

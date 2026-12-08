@@ -1,5 +1,5 @@
 type: object
-required: [ id, name, coordinates, creationDate, description, difficulty, discipline, minimalPoint, author ]
+required: [ id, name, coordinates, creationDate, description, difficulty, discipline, minimalPoint, author, owner ]
 properties:
   id:
     type: integer
@@ -31,3 +31,5 @@ properties:
     exclusiveMinimum: 0
   author:
     $ref: "../../openapi.yaml#/components/schemas/Person"
+  owner:
+    $ref: "../../openapi.yaml#/components/schemas/Owner"

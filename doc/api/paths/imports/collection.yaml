@@ -1,0 +1,122 @@
+get:
+  tags: [ Imports ]
+  operationId: listImports
+  summary: List import operations
+  description: |
+    The import history. An ordinary user sees own operations. An administrator sees the
+    operations of every user.
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/Page"
+    - $ref: "../../openapi.yaml#/components/parameters/Size"
+    - name: sort
+      in: query
+      description: Column to sort by.
+      schema:
+        type: string
+        default: id
+        enum:
+          - id
+          - status
+          - startedAt
+          - finishedAt
+          - addedCount
+          - fileName
+          - user.username
+    - $ref: "../../openapi.yaml#/components/parameters/Order"
+  responses:
+    '200':
+      description: A page of import operations.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/ImportOperationPage"
+    '400':
+      $ref: "../../openapi.yaml#/components/responses/BadRequest"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+post:
+  tags: [ Imports ]
+  operationId: importFile
+  summary: Import lab works from a file
+  description: |
+    Uploads an import file and creates every lab work of it together with its
+    coordinates, discipline, author and location, all owned by the current user.
+
+    The import is all or nothing as the objects are created in one transaction, and if any
+    record is invalid or breaks a uniqueness rule, nothing is created and every error found is
+    reported. Either way the operation is recorded in the import history.
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          required: [ file ]
+          properties:
+            file:
+              type: string
+              format: binary
+              description: The PNG image, at most 2 MB.
+        encoding:
+          file:
+            contentType: image/png
+  responses:
+    '201':
+      description: Every lab work of the file was created; the body is the operation of the history.
+      headers:
+        Location:
+          $ref: "../../openapi.yaml#/components/headers/Location"
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/ImportOperation"
+    '400':
+      description: The request has no `file` part.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/Problem"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    '409':
+      $ref: "../../openapi.yaml#/components/responses/Conflict"
+    '413':
+      description: The file is larger than 2 MB.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/Problem"
+    '422':
+      description: |
+        The file cannot be imported, and nothing was created.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/ImportProblem"
+          examples:
+            invalidRecords:
+              summary: Some records are invalid
+              value:
+                type: about:blank
+                title: Unprocessable Content
+                status: 422
+                detail: The file has 3 error(s), nothing was imported
+                instance: /api/imports
+                importId: 13
+                errors:
+                  - field: labWorks[0].minimalPoint
+                    message: Must be greater than 0
+                  - field: labWorks[1].author.passportID
+                    message: A person with this passport ID already exists
+                  - field: labWorks[2].discipline.name
+                    message: "Repeats the discipline name of labWorks[1]: every record creates a new discipline, and discipline names are unique"
+            notAnImportFile:
+              summary: The file cannot be read as an import file
+              value:
+                type: about:blank
+                title: Unprocessable Content
+                status: 422
+                detail: No QR code was found in the image
+                instance: /api/imports
+                importId: 14
+                errors: [ ]

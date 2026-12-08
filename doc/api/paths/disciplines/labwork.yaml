@@ -12,7 +12,9 @@ put:
   tags: [ Disciplines ]
   operationId: addLabWorkToDiscipline
   summary: Add a lab work to the programme of a discipline
-  description: If the lab work belonged to another discipline, it is moved to this one.
+  description: |
+    If the lab work belonged to another discipline, it is moved to this one. The lab work must
+    be one the current user may change; the discipline may belong to anyone.
   responses:
     '200':
       description: The lab work, now linked to the discipline.
@@ -20,10 +22,17 @@ put:
         application/json:
           schema:
             $ref: "../../openapi.yaml#/components/schemas/LabWork"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    '403':
+      $ref: "../../openapi.yaml#/components/responses/Forbidden"
     '404':
       $ref: "../../openapi.yaml#/components/responses/NotFound"
     '409':
-      description: The lab work already belongs to this discipline.
+      description: |
+        The lab work already belongs to this discipline, or the discipline already has a lab
+        work with the same name. Also answered when other users changed the same data at the
+        same time (see `Conflict`).
       content:
         application/problem+json:
           schema:

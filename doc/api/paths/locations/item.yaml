@@ -11,6 +11,8 @@ get:
         application/json:
           schema:
             $ref: "../../openapi.yaml#/components/schemas/Location"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
     '404':
       $ref: "../../openapi.yaml#/components/responses/NotFound"
 put:
@@ -32,8 +34,14 @@ put:
             $ref: "../../openapi.yaml#/components/schemas/Location"
     '400':
       $ref: "../../openapi.yaml#/components/responses/BadRequest"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    '403':
+      $ref: "../../openapi.yaml#/components/responses/Forbidden"
     '404':
       $ref: "../../openapi.yaml#/components/responses/NotFound"
+    '409':
+      $ref: "../../openapi.yaml#/components/responses/Conflict"
 delete:
   tags: [ Locations ]
   operationId: deleteLocation
@@ -44,5 +52,11 @@ delete:
   responses:
     '204':
       description: The location was deleted.
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    '403':
+      $ref: "../../openapi.yaml#/components/responses/Forbidden"
     '404':
       $ref: "../../openapi.yaml#/components/responses/NotFound"
+    '409':
+      $ref: "../../openapi.yaml#/components/responses/CascadeConflict"

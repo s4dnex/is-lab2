@@ -1,0 +1,18 @@
+parameters:
+  - $ref: "../../openapi.yaml#/components/parameters/AuxiliaryId"
+get:
+  tags: [ Imports ]
+  operationId: getImport
+  summary: Get an import operation
+  description: An ordinary user gets 404 for operations of other users.
+  responses:
+    '200':
+      description: The import operation.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/ImportOperation"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    '404':
+      $ref: "../../openapi.yaml#/components/responses/NotFound"

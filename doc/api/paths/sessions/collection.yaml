@@ -1,0 +1,45 @@
+post:
+  tags: [ Sessions ]
+  operationId: signIn
+  summary: Sign in
+  description: |
+    Creating a session is signing in.
+  security: [ ]
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../openapi.yaml#/components/schemas/SessionRequest"
+  responses:
+    '201':
+      description: Signed in; the body is the signed-in user.
+      headers:
+        Location:
+          description: Always `/api/sessions/current`.
+          schema:
+            type: string
+            format: uri
+        Set-Cookie:
+          description: The session cookie.
+          schema:
+            type: string
+            example: JSESSIONID=1F2085FE3F1FCA27E3AA9D4C2233F907; Path=/; HttpOnly; SameSite=Lax
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/User"
+    '400':
+      $ref: "../../openapi.yaml#/components/responses/BadRequest"
+    '401':
+      description: The username or the password is wrong. The answer does not tell which.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Unauthorized
+            status: 401
+            detail: Invalid username or password
+            instance: /api/sessions

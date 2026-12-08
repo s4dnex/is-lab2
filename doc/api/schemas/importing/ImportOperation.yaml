@@ -1,0 +1,41 @@
+type: object
+description: An operation of the import history.
+required: [ id, status, user, fileName, startedAt, finishedAt, addedCount, error ]
+properties:
+  id:
+    type: integer
+    format: int64
+  status:
+    $ref: "../../openapi.yaml#/components/schemas/ImportStatus"
+  user:
+    $ref: "../../openapi.yaml#/components/schemas/Owner"
+  fileName:
+    type: [ string, "null" ]
+    maxLength: 255
+    description: Name of the uploaded file, as the client sent it.
+  startedAt:
+    type: string
+    format: date-time
+  finishedAt:
+    type: [ string, "null" ]
+    format: date-time
+    description: "`null` while the operation is in progress."
+  addedCount:
+    type: [ integer, "null" ]
+    format: int32
+    minimum: 0
+    description: Number of lab works added; `null` unless the operation succeeded.
+  error:
+    type: [ string, "null" ]
+    description: Why the operation failed (the message and the first error); `null` unless it failed.
+example:
+  id: 12
+  status: SUCCEEDED
+  user:
+    id: 3
+    username: student
+  fileName: import-ok.png
+  startedAt: "2026-12-09T09:15:02.418Z"
+  finishedAt: "2026-12-09T09:15:02.537Z"
+  addedCount: 10
+  error: null

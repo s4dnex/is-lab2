@@ -1,0 +1,15 @@
+type: object
+required: [ username, password ]
+properties:
+  username:
+    type: string
+    minLength: 3
+    maxLength: 32
+    pattern: "^[A-Za-z0-9_.-]+$"
+    description: Latin letters, digits and the characters `_ . -`. Must not be taken.
+  password:
+    type: string
+    format: password
+    minLength: 6
+    maxLength: 72
+    description: Must contain at least one non-whitespace character.

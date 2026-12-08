@@ -57,6 +57,8 @@ get:
             $ref: "../../openapi.yaml#/components/schemas/LabWorkPage"
     '400':
       $ref: "../../openapi.yaml#/components/responses/BadRequest"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
 post:
   tags: [ LabWorks ]
   operationId: createLabWork
@@ -70,9 +72,16 @@ post:
   responses:
     '201':
       description: The lab work was created.
+      headers:
+        Location:
+          $ref: "../../openapi.yaml#/components/headers/Location"
       content:
         application/json:
           schema:
             $ref: "../../openapi.yaml#/components/schemas/LabWork"
     '400':
       $ref: "../../openapi.yaml#/components/responses/BadRequest"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    '409':
+      $ref: "../../openapi.yaml#/components/responses/UniquenessConflict"

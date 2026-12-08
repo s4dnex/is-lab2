@@ -1,5 +1,5 @@
 type: object
-required: [ id, name, eyeColor, hairColor, location, birthday, weight, passportID ]
+required: [ id, name, eyeColor, hairColor, location, birthday, weight, passportID, owner ]
 properties:
   id:
     type: integer
@@ -24,3 +24,5 @@ properties:
     exclusiveMinimum: 0
   passportID:
     type: [ string, "null" ]
+  owner:
+    $ref: "../../openapi.yaml#/components/schemas/Owner"

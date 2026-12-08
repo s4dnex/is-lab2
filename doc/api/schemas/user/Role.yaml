@@ -1,0 +1,5 @@
+type: string
+description: |
+  `USER` may change and delete only own objects. 
+  `ADMIN` may change and delete every object and sees the imports of every user.
+enum: [ USER, ADMIN ]

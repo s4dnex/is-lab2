@@ -21,3 +21,5 @@ get:
 
             event: change
             data: {"entity":"COORDINATES","action":"DELETED","id":7,"data":null}
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"

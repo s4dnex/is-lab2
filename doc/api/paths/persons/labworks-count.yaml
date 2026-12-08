@@ -16,5 +16,7 @@ get:
               count:
                 type: integer
                 format: int64
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
     '404':
       $ref: "../../openapi.yaml#/components/responses/NotFound"
