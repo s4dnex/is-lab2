@@ -1,4 +1,4 @@
-package sadnex.is.dto;
+package sadnex.is.dto.request;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;

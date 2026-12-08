@@ -1,4 +1,4 @@
-package sadnex.is.dto;
+package sadnex.is.dto.request;
 
 import jakarta.validation.constraints.NotNull;
 import sadnex.is.validation.Finite;

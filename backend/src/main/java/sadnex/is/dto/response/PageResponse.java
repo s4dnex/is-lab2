@@ -1,4 +1,4 @@
-package sadnex.is.dto;
+package sadnex.is.dto.response;
 
 import org.springframework.data.domain.Page;
 

@@ -1,4 +1,4 @@
-package sadnex.is.dto;
+package sadnex.is.dto.request;
 
 import sadnex.is.entity.Color;
 

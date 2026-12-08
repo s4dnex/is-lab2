@@ -1,4 +1,4 @@
-package sadnex.is.dto;
+package sadnex.is.dto.response;
 
 import sadnex.is.entity.Color;
 
@@ -12,6 +12,7 @@ public record PersonResponse(
         LocationResponse location,
         LocalDate birthday,
         int weight,
-        String passportID
+        String passportID,
+        OwnerResponse owner
 ) {
 }

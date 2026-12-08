@@ -1,4 +1,4 @@
-package sadnex.is.dto;
+package sadnex.is.dto.response;
 
 import sadnex.is.entity.Difficulty;
 
@@ -13,6 +13,7 @@ public record LabWorkResponse(
         Difficulty difficulty,
         DisciplineResponse discipline,
         Double minimalPoint,
-        PersonResponse author
+        PersonResponse author,
+        OwnerResponse owner
 ) {
 }
