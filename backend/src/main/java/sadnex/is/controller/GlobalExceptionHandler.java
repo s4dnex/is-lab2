@@ -1,8 +1,7 @@
 package sadnex.is.controller;
 
 import jakarta.validation.ConstraintViolationException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -10,24 +9,29 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
-import sadnex.is.dto.FieldErrorResponse;
+import sadnex.is.dto.response.FieldErrorResponse;
 import sadnex.is.exception.ConflictException;
+import sadnex.is.exception.FieldConflictException;
+import sadnex.is.exception.ForbiddenException;
+import sadnex.is.exception.ImportFileException;
 import sadnex.is.exception.InvalidFieldException;
 import sadnex.is.exception.MalformedParametersException;
 import sadnex.is.exception.NotFoundException;
+import sadnex.is.exception.SqlStates;
+import sadnex.is.exception.UnauthorizedException;
 import tools.jackson.core.JacksonException;
 
 import java.util.List;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
-    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
-
     @ExceptionHandler(NotFoundException.class)
     public ProblemDetail handleNotFound(NotFoundException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
@@ -36,6 +40,38 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ConflictException.class)
     public ProblemDetail handleConflict(ConflictException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(FieldConflictException.class)
+    public ProblemDetail handleFieldConflict(FieldConflictException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problem.setProperty("errors", List.of(new FieldErrorResponse(ex.getField(), ex.getMessage())));
+        return problem;
+    }
+
+    @ExceptionHandler(ImportFileException.class)
+    public ProblemDetail handleImportFile(ImportFileException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage());
+        problem.setProperty("errors", ex.getErrors());
+        if (ex.getOperationId() != null) {
+            problem.setProperty("importId", ex.getOperationId());
+        }
+        return problem;
+    }
+
+    @ExceptionHandler(UnauthorizedException.class)
+    public ProblemDetail handleUnauthorized(UnauthorizedException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail handleAuthentication(AuthenticationException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Invalid username or password");
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ProblemDetail handleForbidden(ForbiddenException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
     }
 
     @ExceptionHandler(MalformedParametersException.class)
@@ -58,6 +94,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpected(Exception ex) {
+        if (SqlStates.isConcurrencyFailure(ex)) {
+            log.debug("Transaction rolled back by a concurrent one", ex);
+            return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                    "The data was changed by another user at the same time. Reload it and try again");
+        }
+        if (SqlStates.is(ex, SqlStates.FOREIGN_KEY_VIOLATION)) {
+            log.debug("Foreign key violated by a concurrent change", ex);
+            return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                    "A related object was changed or deleted by another user at the same time."
+                            + " Reload the data and try again");
+        }
         log.error("Unexpected error", ex);
         return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error");
     }
@@ -68,7 +115,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                                                                   HttpStatusCode status,
                                                                   WebRequest request) {
         List<FieldErrorResponse> errors = ex.getBindingResult().getFieldErrors().stream()
-                // A binding failure is a query parameter of the wrong type, e.g. page=abc.
                 .map(error -> new FieldErrorResponse(error.getField(),
                         error.isBindingFailure() ? "Invalid value" : error.getDefaultMessage()))
                 .toList();
