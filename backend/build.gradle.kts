@@ -15,13 +15,19 @@ dependencies {
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.spring.boot.starter.data.jpa)
+    implementation(libs.spring.boot.starter.security)
     implementation(libs.eclipse.link)
     implementation(libs.postgresql)
-    implementation("org.springframework.boot:spring-boot-starter-actuator")
+    implementation(libs.zxing.core)
+    implementation(libs.zxing.javase)
+    implementation(libs.spring.boot.starter.actuator)
 
     compileOnly(libs.lombok)
     annotationProcessor(platform(SpringBootPlugin.BOM_COORDINATES))
     annotationProcessor(libs.lombok)
+
+    testImplementation(libs.spring.boot.starter.test)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 configurations.all {
