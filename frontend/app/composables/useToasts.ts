@@ -25,5 +25,9 @@ export function useToasts() {
     toasts.value = toasts.value.filter(toast => toast.id !== id)
   }
 
-  return { toasts, notify, dismiss }
+  function clear() {
+    toasts.value = []
+  }
+
+  return { toasts, notify, dismiss, clear }
 }

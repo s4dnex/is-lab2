@@ -679,6 +679,8 @@ input[type='date'].input::-webkit-calendar-picker-indicator {
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
+    /* The gutter is kept for a short pass too, so every pass is as wide as its column. */
+    scrollbar-gutter: stable;
   }
 }
 
@@ -1749,6 +1751,499 @@ input[type='date'].input::-webkit-calendar-picker-indicator {
 
 /* A laptop screen: the pass gets narrower and the board tighter, so that every column of the
    board fits next to the pass. */
+/* The signed-in user, at the right of the top bar after the live status. */
+
+.live {
+  margin-left: auto;
+}
+
+.account {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.875rem;
+  margin-left: 1.25rem;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--rule);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.account__who {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.account__name {
+  color: var(--ink);
+  font-weight: 550;
+}
+
+/* A small label: the role of an administrator, "you" next to an own object. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 1.25rem;
+  padding: 0 0.375rem;
+  border: 1px solid var(--perforation);
+  border-radius: var(--radius-bar);
+  color: var(--steel);
+  font-family: var(--font);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  vertical-align: 0.0625rem;
+}
+
+.tag--quiet {
+  height: auto;
+  margin-left: 0.375rem;
+  padding: 0;
+  border: 0;
+  color: var(--faint);
+  font-weight: 500;
+}
+
+/* An action on an object of another user stays in its place, unavailable; its title says why. */
+.button[aria-disabled='true'] {
+  border-color: var(--rule);
+  background: var(--panel);
+  color: var(--faint);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Clearly dimmer than the steel of an available row action next to it. */
+.link[aria-disabled='true'],
+.link[aria-disabled='true']:hover,
+.link:disabled {
+  color: color-mix(in srgb, var(--faint) 55%, var(--panel));
+  cursor: not-allowed;
+}
+
+.pass__who {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.pass__owner {
+  color: var(--steel);
+  font-size: var(--text-sm);
+}
+
+.cascade__owner {
+  color: var(--steel);
+}
+
+.cascade__owner.is-foreign {
+  color: var(--danger);
+}
+
+/* Signing in: one pass torn in two along a perforation, signing in on the left and a new
+   account on the right. */
+
+.entry {
+  max-width: 54rem;
+  margin: clamp(2rem, 12vh, 7rem) auto 0;
+}
+
+.entry__head {
+  display: grid;
+  gap: 0.625rem;
+  margin-bottom: 1.75rem;
+}
+
+.entry__head h1 {
+  font-size: 2.25rem;
+}
+
+.entry__head p {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+.entry__notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px dashed var(--perforation);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+
+.entry__notice .icon {
+  color: var(--steel);
+}
+
+.entry__pass {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+
+.entry__pass::before,
+.entry__pass::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 0.4375rem);
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--ground);
+}
+
+.entry__pass::before {
+  top: -0.4375rem;
+  clip-path: inset(50% 0 0 0);
+}
+
+.entry__pass::after {
+  bottom: -0.4375rem;
+  clip-path: inset(0 0 50% 0);
+}
+
+/* The row gap leaves room for the tip of a field above the label of the next one. */
+.entry__half {
+  display: grid;
+  align-content: start;
+  gap: 2.25rem;
+  padding: 1.5rem 1.75rem 1.75rem;
+}
+
+.entry__half + .entry__half {
+  border-left: 1px dashed var(--perforation);
+}
+
+.entry__half h2 {
+  margin-bottom: -0.75rem;
+  font-size: var(--text-xl);
+}
+
+.entry__half .form__failure {
+  margin-top: -1.25rem;
+  font-size: var(--text-md);
+}
+
+.entry__actions {
+  display: flex;
+  margin-top: -0.5rem;
+}
+
+@media (max-width: 699px) {
+  .entry__pass {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .entry__pass::before,
+  .entry__pass::after {
+    content: none;
+  }
+
+  .entry__half + .entry__half {
+    border-top: 1px dashed var(--perforation);
+    border-left: 0;
+  }
+}
+
+/* Imports: the upload, the history and the maker of files. */
+
+.upload__controls {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+/* The file chooser: an outlined slot, like an empty result, that takes a dropped file too. */
+.drop {
+  display: grid;
+  gap: 0.125rem;
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 1px dashed var(--control-line);
+  border-radius: var(--radius);
+  background: var(--ground);
+  cursor: pointer;
+  transition:
+    border-color 160ms var(--ease),
+    background-color 160ms var(--ease);
+}
+
+.drop:hover {
+  border-color: var(--steel);
+}
+
+.drop:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.drop.is-over {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--raised);
+}
+
+.drop.is-invalid {
+  border-color: var(--danger);
+  background: var(--danger-ground);
+}
+
+.drop__name {
+  color: var(--ink);
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.drop__hint {
+  color: var(--steel);
+  font-size: var(--text-sm);
+}
+
+/* The errors of a refused file, each under the path of the value it is about. */
+.problems {
+  display: grid;
+  gap: 0.5rem;
+  max-height: 14rem;
+  margin-top: 0.5rem;
+  padding-right: 0.25rem;
+  overflow-y: auto;
+}
+
+.problems li {
+  display: grid;
+  gap: 0.0625rem;
+  overflow-wrap: anywhere;
+}
+
+.problems__path {
+  color: var(--steel);
+  font-size: var(--text-sm);
+}
+
+.history {
+  margin-top: 2.5rem;
+}
+
+.history__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.history__head h2 {
+  font-size: var(--text-xl);
+}
+
+.history__head p {
+  font-size: var(--text-md);
+}
+
+.status--failed {
+  color: var(--danger);
+}
+
+.status--in_progress {
+  color: var(--steel);
+}
+
+.pass__error {
+  max-height: 16rem;
+  overflow-y: auto;
+  font-size: var(--text-md);
+  overflow-wrap: anywhere;
+}
+
+.builder {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr) minmax(0, 22rem);
+  gap: 1.25rem 2.5rem;
+  align-items: start;
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+
+.builder__about {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.builder__about p {
+  max-width: 60ch;
+  font-size: var(--text-md);
+  text-wrap: pretty;
+}
+
+.builder__editor,
+.builder__preview {
+  display: grid;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.builder__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.builder__tools .field__label {
+  margin-right: auto;
+}
+
+/* JSON keeps its lines and indents: it scrolls sideways instead of wrapping. */
+.builder__json.input {
+  min-height: 24rem;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+.builder__status {
+  color: var(--steel);
+  font-size: var(--text-sm);
+  text-wrap: pretty;
+}
+
+.builder__status.is-error {
+  color: var(--danger);
+}
+
+.builder__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  color: var(--steel);
+  font-size: var(--text-sm);
+}
+
+.builder__note .icon {
+  margin-top: 0.0625rem;
+}
+
+/* A QR code is read dark on light, so the image keeps its white ground. */
+.builder__image {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #fff;
+  transition: opacity 160ms var(--ease);
+}
+
+.builder__image.is-empty {
+  padding: 1.5rem;
+  border: 1px dashed var(--perforation);
+  background: none;
+  font-size: var(--text-md);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.builder__image.is-stale {
+  opacity: 0.55;
+}
+
+.builder__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.builder__meta {
+  color: var(--faint);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.builder__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 1279px) {
+  .builder {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+  }
+
+  .builder__about {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 899px) {
+  .builder {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.25rem;
+  }
+
+  .builder__preview {
+    max-width: 22rem;
+  }
+
+  .account {
+    margin-left: 0.75rem;
+    padding-left: 0.75rem;
+  }
+}
+
+/* Half a laptop screen: the tabs, the live status and the account share one bar. The live status
+   keeps its dot (its words stay for screen readers), and the tabs that do not fit scroll under a
+   fade at the edge. */
+@media (max-width: 1099px) {
+  .live__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 899px) {
+  .topbar__link {
+    padding: 0 0.625rem;
+  }
+
+  .topbar__link:first-child {
+    margin-left: -0.625rem;
+  }
+
+  .topbar__nav {
+    mask-image: linear-gradient(to right, var(--ink) calc(100% - 2rem), transparent);
+  }
+}
+
+@media (max-width: 599px) {
+  .account__name {
+    max-width: 6rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 @media (max-width: 1599px) {
   :root {
     --pass-width: 20rem;

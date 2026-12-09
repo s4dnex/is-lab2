@@ -1,4 +1,5 @@
 import type { ChangeEvent, EntityType, Page } from '~/types/api'
+import type { ChangeSummary } from '~/utils/changes'
 import type { EntityDef, EntityKey, Row } from '~/utils/entities'
 
 // The objects this client has got from the server, kept in one place: one copy of each object,
@@ -318,11 +319,37 @@ export function applyChanges(events: ChangeEvent[]) {
 /** Shows a notice for every object changed on purpose, with the cascade it caused. */
 function announce(events: ChangeEvent[], time: Date) {
   const { notify } = useToasts()
-  const { isOwn } = useOwnActions()
-  for (const { root, text } of summarize(events)) {
-    const by = isOwn(root.entity, root.id) ? 'By you' : 'By another user'
-    notify(text, root.action.toLowerCase() as Lowercase<typeof root.action>, `${by} · ${formatTime(time)}`)
+  for (const summary of summarize(events)) {
+    const { root, text } = summary
+    notify(text, root.action.toLowerCase() as Lowercase<typeof root.action>, `${madeBy(summary)} · ${formatTime(time)}`)
   }
+}
+
+/**
+ * Who made the change: "you" is this window. A created object names its owner, who created it;
+ * for an update or a deletion only this window is known.
+ */
+function madeBy({ root, batch }: ChangeSummary): string {
+  const { isOwn, isOwnImport } = useOwnActions()
+  const owner = root.data?.owner
+  const mine = owner !== undefined && owner.id === currentUser()?.id
+  if (batch ? mine && isOwnImport() : isOwn(root.entity, root.id)) {
+    return 'By you'
+  }
+  if (root.action === 'CREATED' && owner) {
+    return mine ? 'By you in another window' : `By ${owner.username}`
+  }
+  return 'By another user'
+}
+
+/** Forgets every object, e.g. when another user signs in. */
+export function resetStore() {
+  for (const type of TYPES) {
+    objects[type].clear()
+  }
+  deletions.clear()
+  complete.clear()
+  lastChange.value = null
 }
 
 /** After a lost connection the missed changes are unknown, so what is shown is loaded again. */

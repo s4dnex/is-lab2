@@ -2,7 +2,8 @@
 import type { CascadeGroup, EntityKey, Row } from '~/utils/entities'
 
 // The window that asks before an object is deleted and lists every object the deletion
-// cascades to.
+// cascades to. An ordinary user may not delete objects of other users, also not along with an
+// own one: such a deletion is refused here, and the server refuses it too (409).
 const props = defineProps<{
   entity: EntityKey
   row: Row | null
@@ -15,6 +16,7 @@ const { notify } = useToasts()
 const { remember } = useOwnActions()
 const { connected } = useLiveStatus()
 const def = entities[props.entity]
+const { canModify, isMine } = useSession()
 
 const failure = ref('')
 const deleting = ref(false)
@@ -37,6 +39,9 @@ const cascade = computed<CascadeGroup[] | null>(() => {
 
 const removed = computed(() => (cascade.value ?? []).filter(group => group.rows.length > 0))
 const removedCount = computed(() => removed.value.reduce((sum, group) => sum + group.rows.length, 0))
+/** Objects of the cascade the user may not delete. */
+const foreignCount = computed(() => removed.value
+  .reduce((sum, group) => sum + group.rows.filter(row => !canModify(row)).length, 0))
 
 watch(open, (isOpen) => {
   failure.value = ''
@@ -114,6 +119,11 @@ async function remove() {
                 {{ entities[group.entity].singular }}
                 <span class="mono">#{{ dependent.id }}</span>
                 {{ entities[group.entity].name(dependent) }}
+                <span
+                  v-if="dependent.owner && !isMine(dependent.owner)"
+                  class="cascade__owner"
+                  :class="{ 'is-foreign': !canModify(dependent) }"
+                >· {{ dependent.owner.username }}</span>
               </li>
               <li
                 v-if="group.rows.length > 8"
@@ -139,6 +149,16 @@ async function remove() {
       </div>
 
       <p
+        v-if="foreignCount > 0"
+        class="banner banner--danger"
+        role="alert"
+      >
+        <AppIcon name="error" />
+        <span>{{ foreignCount === 1 ? 'One of these objects belongs to another user' : `${foreignCount} of these objects belong to other users` }},
+          so you cannot delete this {{ def.singular.toLowerCase() }}. Only an administrator can.</span>
+      </p>
+
+      <p
         v-if="failure"
         class="form__failure"
         role="alert"
@@ -158,7 +178,7 @@ async function remove() {
       <button
         class="button button--danger"
         type="button"
-        :disabled="deleting || cascade === null"
+        :disabled="deleting || cascade === null || foreignCount > 0"
         @click="remove"
       >
         {{ removedCount > 0 ? `Delete ${removedCount + 1} objects` : 'Delete' }}

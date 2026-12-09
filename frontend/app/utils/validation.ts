@@ -79,7 +79,7 @@ function valueError(field: FieldDef, raw: string): string | undefined {
             return 'must be a whole number'
         }
         if (!Number.isSafeInteger(value) || (field.int32 && Math.abs(value) > INT32_MAX)) {
-            return field.int32 ? `must be between −${INT32_MAX} and ${INT32_MAX}` : 'is too large'
+            return field.int32 ? `must be between −${INT32_MAX} and ${INT32_MAX}` : 'must be a smaller number'
         }
     } else if (!/^[-−]?(\d+\.?\d*|\.\d+)$/.test(raw) || !Number.isFinite(value)) {
         return 'must be a number, e.g. 12.5'

@@ -10,7 +10,11 @@ import type { ColumnDef, EntityKey, Row } from '~/utils/entities'
 // A row created or updated a moment ago, by this or another user, stays lit in the tint of its
 // change until the pointer or the focus comes to it; a deleted row stays in its place, struck
 // through, for a few seconds before it leaves.
+//
+// Everyone sees every object, but an ordinary user may change and delete only own ones: on the
+// objects of other users, Edit and Delete stay in their places, unavailable, and say why.
 const props = defineProps<{ entity: EntityKey }>()
+const { canModify, isMine, lockedReason } = useSession()
 
 const route = useRoute()
 const router = useRouter()
@@ -250,7 +254,9 @@ function onRowDoubleClick(row: Row, event: MouseEvent) {
     return
   }
   select(row)
-  openForm(row)
+  if (canModify(row)) {
+    openForm(row)
+  }
 }
 
 /** Keeps a double click from selecting the word under the pointer. */
@@ -628,7 +634,10 @@ const lastShown = computed(() => (data.value ? data.value.page * data.value.size
                       {{ text(column, row) }}
                     </button>
                     <template v-else>
-                      {{ text(column, row) }}
+                      {{ text(column, row) }}<span
+                        v-if="column.owner && isMine(row.owner)"
+                        class="tag tag--quiet"
+                      >you</span>
                     </template>
                   </td>
                   <td class="actions">
@@ -644,15 +653,18 @@ const lastShown = computed(() => (data.value ? data.value.page * data.value.size
                       <button
                         class="link"
                         :aria-label="`Edit ${titleOf(def, row)}`"
-                        title="Or double-click the row"
-                        @click="openForm(row)"
+                        :aria-disabled="canModify(row) ? undefined : 'true'"
+                        :title="canModify(row) ? 'Or double-click the row' : lockedReason(row)"
+                        @click="canModify(row) && openForm(row)"
                       >
                         Edit
                       </button>
                       <button
                         class="link link--danger"
                         :aria-label="`Delete ${titleOf(def, row)}`"
-                        @click="openDelete(row)"
+                        :aria-disabled="canModify(row) ? undefined : 'true'"
+                        :title="canModify(row) ? undefined : lockedReason(row)"
+                        @click="canModify(row) && openDelete(row)"
                       >
                         Delete
                       </button>
@@ -769,7 +781,9 @@ const lastShown = computed(() => (data.value ? data.value.page * data.value.size
           <button
             class="button"
             :disabled="Boolean(selectedDeleted)"
-            @click="openForm(selected)"
+            :aria-disabled="canModify(selected) ? undefined : 'true'"
+            :title="canModify(selected) ? undefined : lockedReason(selected)"
+            @click="canModify(selected) && openForm(selected)"
           >
             Edit
           </button>
@@ -798,13 +812,17 @@ const lastShown = computed(() => (data.value ? data.value.page * data.value.size
           </NuxtLink>
           <button
             class="button"
-            @click="openForm(selected)"
+            :aria-disabled="canModify(selected) ? undefined : 'true'"
+            :title="canModify(selected) ? undefined : lockedReason(selected)"
+            @click="canModify(selected) && openForm(selected)"
           >
             Edit
           </button>
           <button
             class="button button--danger-quiet"
-            @click="openDelete(selected)"
+            :aria-disabled="canModify(selected) ? undefined : 'true'"
+            :title="canModify(selected) ? undefined : lockedReason(selected)"
+            @click="canModify(selected) && openDelete(selected)"
           >
             Delete
           </button>

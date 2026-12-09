@@ -4,6 +4,8 @@
 defineProps<{
   /** What the operation still needs before it can run; it explains why its button is disabled. */
   waiting?: string
+  /** Why the operation may not run on what is chosen; shown instead of an earlier result. */
+  blocked?: string
   operation: {
     result: unknown
     error: string
@@ -18,11 +20,17 @@ defineProps<{
 <template>
   <div
     class="result"
-    :class="{ 'result--stale': operation.staleSince, 'result--empty': !operation.error && !operation.result }"
+    :class="{ 'result--stale': operation.staleSince, 'result--empty': blocked || (!operation.error && !operation.result) }"
     aria-live="polite"
   >
     <p
-      v-if="operation.error"
+      v-if="blocked"
+      class="result__empty"
+    >
+      {{ blocked }}
+    </p>
+    <p
+      v-else-if="operation.error"
       class="result__error"
       role="alert"
     >

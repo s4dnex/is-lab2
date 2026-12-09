@@ -61,3 +61,15 @@ tasks.processResources {
         into("static")
     }
 }
+
+tasks.register<JavaExec>("generateImportSamples") {
+    group = "application"
+    description = "Writes sample import files (PNG with a QR code, and the JSON beside it) to ../jmeter/files"
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass = "sadnex.is.util.ImportSamples"
+    args(
+        layout.projectDirectory
+            .dir("../jmeter/files")
+            .asFile.absolutePath,
+    )
+}

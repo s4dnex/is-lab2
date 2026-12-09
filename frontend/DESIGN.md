@@ -208,6 +208,20 @@ components:
     backgroundColor: "{colors.panel}"
     rounded: "{rounded.container}"
     padding: "0.75rem 0.875rem"
+  tag:
+    textColor: "{colors.steel}"
+    typography: "{typography.caption}"
+    rounded: "3px"
+    padding: "0 0.375rem"
+    height: "1.25rem"
+  action-locked:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.faint}"
+  file-drop:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    padding: "0.875rem 1rem"
 ---
 
 # Design System: is-lab1 Labworks
@@ -261,6 +275,8 @@ A cool neutral dark ramp with one warm off-white ink and three signal colours th
 **The Ink Is the Accent Rule.** The primary action, the active tab and the live dot are ink on dark. Green belongs to creation only: there is no green "online" and no blue "primary".
 
 **The Lit Until Noticed Rule.** A created or changed row, or a changed value, keeps its tint until the pointer or focus reaches it. It does not fade on a timer.
+
+**The QR Ground Exception.** The preview of an import file keeps the white ground and black modules of the PNG itself (`#fff`, `#000`), since a QR code is read dark on light. It is the only place where colours outside the palette appear.
 
 ## Typography
 
@@ -337,6 +353,8 @@ Quiet, compact and tactile, with a 1px press.
 - **Danger quiet:** the default button with rose text and a rose-ground hover. Delete in a pass head.
 - **Ready:** the default button with an ink border. Apply filters uses it when the draft differs from the applied filters.
 - **Disabled:** a panel fill, hairline border and faint text, with no press.
+- **Locked:** an action on another user's object stays in its place with `aria-disabled`, looks disabled and has a `not-allowed` cursor; its title says why ("Owned by anna. Only the owner or an administrator can change it."). A locked row action is faint mixed 55% toward the panel, clearly dimmer than the steel of an available one. A double click on a locked row only chooses it.
+- **Tag:** a small label (1.25rem tall, 3px radius, perforation border, steel caption type at weight 600), not uppercase: "Admin" in the top bar. Its quiet form, faint text with no border, marks own objects ("you") after an owner's name.
 - **Icon button:** 2rem square, transparent, steel; on hover it takes a raised fill and ink. Used to close dialogs and toasts.
 - **Text actions:** row actions (Edit and Delete, plus View on phones) are steel text links that turn ink on hover; a 5px padding (taken back by a negative margin) makes their hit area 29px tall; Delete turns rose. A click on a row shows the object in the pass (the ID cell is its keyboard button); a double click opens the edit window, as the Edit link does (its title says so). Every edit button reads just "Edit". Create buttons read just "New" in a page head and "Create" in an empty state and a dialog footer. Inline links and strong links (the result of an operation) are ink, underlined in the perforation colour at a 0.2em offset.
 
@@ -349,13 +367,14 @@ Quiet, compact and tactile, with a 1px press.
 
 ### Navigation
 A sticky top bar of text tabs: 3.25rem tall, steel UI text at weight 500. Hover turns a tab ink. The active tab is ink at weight 600 with a 2px ink underline drawn as an inset shadow. The live status sits on the right: an ink dot with "Live · synced 17:46" in steel. While connected, a thin ink ring keeps leaving the dot (2.4s cycle) to show the board is listening. When the connection drops, the dot becomes a static rose ring and the text reads "Offline · reconnecting". Only the state word is a live region; the sync time is not announced. On phones the tab strip scrolls and fades at its right edge, and only the dot remains.
+After the live status, past a full-height hairline, sits the account: the username in ink at weight 550, an "Admin" tag for an administrator, and a "Sign out" text action. Below 1100px the live status keeps only its dot (its words stay for screen readers); below 900px the tabs tighten to 0.625rem padding, the strip fades at its right edge and the tab of the open page is scrolled into view.
 
 ### Board (table)
-A real table on a 10px slate panel. Column heads use the uppercase label style in steel, have a perforation line beneath them and sort with a chevron pair. Cells are UI type, and numbers are mono and right-aligned. ID and Name are pinned when the board scrolls sideways, and the row actions are always pinned at its right edge. Rows are 2.875rem tall with hairline dividers. Hover and selection lift a row to raised slate; the selected row also gets a 2px ink mark at its start, and its ID turns ink and bold. A **created row** has a green-ground background and its ID in bold green. An **updated row** has an amber-ground background and bold amber text in its changed cells. A **gone row** has a rose-ground background and rose, struck-through text for 8 seconds. Rows carry no note line: the notice says what happened and who did it. Moved rows slide to their new rank (240ms).
+A real table on a 10px slate panel. Column heads use the uppercase label style in steel, have a perforation line beneath them and sort with a chevron pair. Cells are UI type, and numbers are mono and right-aligned. ID and Name are pinned when the board scrolls sideways, and the row actions are always pinned at its right edge. Rows are 2.875rem tall with hairline dividers. Hover and selection lift a row to raised slate; the selected row also gets a 2px ink mark at its start, and its ID turns ink and bold. A **created row** has a green-ground background and its ID in bold green. An **updated row** has an amber-ground background and bold amber text in its changed cells. A **gone row** has a rose-ground background and rose, struck-through text for 8 seconds. Rows carry no note line: the notice says what happened and who did it. Moved rows slide to their new rank (240ms). Every board ends with an Owner column (not sortable, since the server does not sort by it), with "you" in a quiet tag on own rows.
 
 ### Pass (signature component)
 A 10px slate panel, 24rem wide beside the board.
-- **Head:** the mono number figure and the name in pass-title type. The actions sit in the head (Open page, Edit, Delete) so they stay in view however long the pass gets. A deleted object shows a rose status line instead of its actions.
+- **Head:** the mono number figure and the name in pass-title type, with a steel owner line under them ("Owned by you"; "Owned by admin · only the owner or an administrator can change it" when the user may not). The actions sit in the head (Open page, Edit, Delete) so they stay in view however long the pass gets. A deleted object shows a rose status line instead of its actions.
 - **Segments:** each segment is separated by a dashed perforation with notches at both edges. Its title is an uppercase steel label with a link arrow, and linked segments show their mono ID in faint on the right.
 - **Own segment:** the object's own fields form a field strip. Labels are uppercase (the description label too), values are 1.125rem at weight 550, and hairlines divide the cells. Linked segments use plain label/value pairs in a two-up grid. A mono value longer than 12 characters (9007199254740991) takes the whole line instead of breaking.
 - **Dependents:** each list of objects deleted along with this one forms its own segment, with a mono count.
@@ -363,14 +382,23 @@ A 10px slate panel, 24rem wide beside the board.
 - **Page-sized pass:** on an object's own page, the head runs across the full width, the segments sit side by side in three columns, and the own segment spans two of them.
 
 ### Dialogs
-A native modal dialog: 30rem wide (42rem for forms), a 10px slate panel with a hairline border and the dialog lift. It hangs from a fixed line near the top (`min(10vh, 5rem)`) rather than in the middle, so it grows downwards and does not jump when errors appear. It rises 8px and fades in over 220ms. The title-size head carries an icon-button close. The body is a two-column form grid that becomes one column on phones. The footer sits above a dashed perforation and stays at the bottom of a window that scrolls: the error count in rose on the left, Cancel and the primary or danger action on the right. Titles read in a sentence: "New labwork", "Edit labwork #2 · Parcel tracking", "Delete labwork #2 · Parcel tracking?". The delete dialog lists the cascade in a ground-colour well under a rose head, with each object's mono ID in steel. Under it a steel line names the linked objects that stay ("The author, coordinates and discipline it refers to stay."), so the direction of the cascade is plain.
+A native modal dialog: 30rem wide (42rem for forms), a 10px slate panel with a hairline border and the dialog lift. It hangs from a fixed line near the top (`min(10vh, 5rem)`) rather than in the middle, so it grows downwards and does not jump when errors appear. It rises 8px and fades in over 220ms. The title-size head carries an icon-button close. The body is a two-column form grid that becomes one column on phones. The footer sits above a dashed perforation and stays at the bottom of a window that scrolls: the error count in rose on the left, Cancel and the primary or danger action on the right. Titles read in a sentence: "New labwork", "Edit labwork #2 · Parcel tracking", "Delete labwork #2 · Parcel tracking?". The delete dialog lists the cascade in a ground-colour well under a rose head, with each object's mono ID in steel. Under it a steel line names the linked objects that stay ("The author, coordinates and discipline it refers to stay."), so the direction of the cascade is plain. A cascaded object of another user carries its owner after its name, rose when the user may not delete it; then a danger banner says the deletion is refused ("One of these objects belongs to another user, so you cannot delete this person. Only an administrator can.") and the confirm is disabled.
 
 ### Notices
-- **Toast:** at the bottom right, as wide as the pass. A raised slate body tinted 7% toward its signal colour, a border mixed 30% toward it, and the toast lift. A 2.75rem mark column in the signal colour holds an on-light icon: a plus in green for a creation, a pencil in amber for an update, a bin in rose for a deletion. The text reads in UI type at weight 550 with a steel meta line saying who made the change ("By you · 17:46", "By another user · 17:46"). "You" is this window; any other window counts as another user. Toasts enter and leave with a 10px rise over 220ms.
+- **Toast:** at the bottom right, as wide as the pass. A raised slate body tinted 7% toward its signal colour, a border mixed 30% toward it, and the toast lift. A 2.75rem mark column in the signal colour holds an on-light icon: a plus in green for a creation, a pencil in amber for an update, a bin in rose for a deletion. The text reads in UI type at weight 550 with a steel meta line saying who made the change ("By you · 17:46", "By another user · 17:46"). "You" is this window. A created object names its owner, who created it ("By anna · 17:46", "By you in another window · 17:46"); for an update or a deletion from elsewhere only "another user" is known. The objects created by one import make one notice ("3 labworks created, together with 3 coordinates, 2 disciplines, 3 persons and 2 locations"). Toasts enter and leave with a 10px rise over 220ms.
 - **Banner:** an amber-ground strip (rose-ground for danger) inside dialogs. The icon and action link are in the signal colour; the text stays ink.
 
 ### Operation result
 Before the first run it is an outlined slot (dashed perforation, no fill) with faint text that says what the operation still needs ("Choose a person to count their labworks."), which also explains its disabled button. After a run it is a ground-colour well (6px radius) that holds the value in pass-title type, or mono headline type for figures, with the run time in faint caption text below. A long quoted description scrolls inside the well after about seven lines (10.5rem). When data has changed since the run, the value turns faint and an amber line offers to run it again.
+
+### Sign-in pass
+The sign-in page has no menu. Under a 2.25rem "Labworks" heading and a steel line on who may change what, one slate pass is torn in two by a vertical perforation with notches at its top and bottom edges: "Sign in" on the left with the one primary button, "Create an account" on the right with a default one. The fields use the form grid's 2.25rem row gap so the tips fit. A notice of an ended session sits above the pass in a dashed outline. Below 700px the halves stack and the perforation runs across.
+
+### Imports
+- **Upload:** an operation row (about, controls, result). The file chooser is an outlined slot: a dashed control-line border on the ground; it takes a dropped file (solid ink border on a raised fill while a file is over it) and turns rose for a file over 2 MB. Import is the page's one primary button.
+- **Refused file:** the result well leads with a rose line ("Nothing was imported: the file has 4 errors.") and lists every error as its mono steel path (`labWorks[0].author.passportID`) over the server's sentence, scrolling after 14rem; a faint line names the failed import of the history.
+- **History:** a board like the others, with the pass of the chosen import next to it. Status reads "Succeeded" in ink, "Failed" in rose and "In progress" in steel; green is not used for success. A new row is green until noticed, with no cells lit, since an import is recorded at its start and finished a moment later; a later change lights its cells amber.
+- **File maker:** a panel in three columns (about, the JSON editor, the PNG). The editor is a mono textarea that keeps its lines and scrolls sideways, under "Insert an example" and "Format"; a steel status line counts the records and the compressed bytes of the 2953 one QR code holds, and turns rose for a JSON syntax error or an overfull code. The PNG preview is a square on the QR's own white ground (see the QR Ground Exception), or a dashed slot before the JSON is valid.
 
 ## Do's and Don'ts
 

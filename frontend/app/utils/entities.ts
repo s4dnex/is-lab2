@@ -1,10 +1,12 @@
-import type {Coordinates, Discipline, EntityType, LabWork, Location, Person} from '~/types/api'
+import type {Coordinates, Discipline, EntityType, LabWork, Location, Owner, Person} from '~/types/api'
 import {COLORS, DIFFICULTIES} from '~/types/api'
 
 export type EntityKey = 'labworks' | 'coordinates' | 'disciplines' | 'persons' | 'locations'
 
 export interface Row {
     id: number
+    /** Every object of the server has one; only the owner or an administrator may change it. */
+    owner?: Owner
 }
 
 export interface ColumnDef<T = Row> {
@@ -25,6 +27,8 @@ export interface ColumnDef<T = Row> {
     fill?: boolean
     /** The column stays in place when a narrow table is scrolled sideways. */
     sticky?: boolean
+    /** The column names the owner of the object; the user's own objects are marked. */
+    owner?: boolean
 }
 
 export interface FieldDef<T = Row> {
@@ -48,6 +52,9 @@ export interface FieldDef<T = Row> {
     /** Reads the current value from an existing object; `row[key]` by default. */
     from?: (row: T) => unknown
 }
+
+/** The owner column, the last of every table. The server does not sort or filter by it. */
+const OWNER_COLUMN: ColumnDef = {label: 'Owner', value: row => row.owner?.username ?? null, clip: true, owner: true}
 
 /** One line of a pass: a label and a value. */
 export interface Pair {
@@ -225,6 +232,7 @@ export const entities: Record<EntityKey, EntityDef> = {
             },
             {label: 'Minimal point', value: row => row.minimalPoint, sort: 'minimalPoint', numeric: true, mono: true},
             {label: 'Author', value: row => row.author.name, sort: 'author.name', filter: 'authorName', clip: true},
+            OWNER_COLUMN,
         ],
         fields: [
             {key: 'name', label: 'Name', type: 'text', required: true, wide: true},
@@ -270,6 +278,7 @@ export const entities: Record<EntityKey, EntityDef> = {
             {label: 'ID', value: row => row.id, sort: 'id', mono: true, sticky: true},
             {label: 'X', value: row => row.x, sort: 'x', numeric: true, mono: true},
             {label: 'Y', value: row => row.y, sort: 'y', numeric: true, mono: true},
+            OWNER_COLUMN,
         ],
         fields: [
             {key: 'x', label: 'X', type: 'integer', required: true, greaterThan: -249},
@@ -297,6 +306,7 @@ export const entities: Record<EntityKey, EntityDef> = {
                 mono: true
             },
             {label: 'Labs count', value: row => row.labsCount, sort: 'labsCount', numeric: true, mono: true},
+            OWNER_COLUMN,
         ],
         fields: [
             {key: 'name', label: 'Name', type: 'text', required: true, wide: true},
@@ -348,6 +358,7 @@ export const entities: Record<EntityKey, EntityDef> = {
                 clip: true,
                 mono: true,
             },
+            OWNER_COLUMN,
         ],
         fields: [
             {key: 'name', label: 'Name', type: 'text', required: true, wide: true},
@@ -378,6 +389,7 @@ export const entities: Record<EntityKey, EntityDef> = {
             {label: 'X', value: row => row.x, sort: 'x', numeric: true, mono: true},
             {label: 'Y', value: row => row.y, sort: 'y', numeric: true, mono: true},
             {label: 'Z', value: row => row.z, sort: 'z', numeric: true, mono: true},
+            OWNER_COLUMN,
         ],
         fields: [
             {key: 'name', label: 'Name', type: 'text', keepEmpty: true, wide: true},

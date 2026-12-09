@@ -1,7 +1,8 @@
 import type {ChangeEvent, EntityType} from '~/types/api'
 
 // Turns a batch of change events into sentences: one per object that was created, updated or
-// deleted on purpose, with the objects removed by a cascade named in the same sentence.
+// deleted on purpose, with the objects removed by a cascade named in the same sentence. An import
+// creates many objects at once; they make one sentence.
 
 /** A deletion of a higher kind cascades to the lower kinds. */
 const RANK: Record<EntityType, number> = {
@@ -15,6 +16,8 @@ const RANK: Record<EntityType, number> = {
 export interface ChangeSummary {
     root: ChangeEvent
     text: string
+    /** The sentence tells of the objects created by an import file. */
+    batch?: boolean
 }
 
 function named(type: EntityType, id: number): string {
@@ -62,8 +65,29 @@ export function summarize(events: ChangeEvent[]): ChangeSummary[] {
         })
     }
 
+    const created = events.filter(event => event.action === 'CREATED')
+    // Only an import creates several objects at once.
+    const imported = created.length > 1 && created.some(event => event.entity === 'LABWORK')
+    if (imported) {
+        const works = created.filter(event => event.entity === 'LABWORK')
+        const order: EntityType[] = ['COORDINATES', 'DISCIPLINE', 'PERSON', 'LOCATION']
+        const others = order
+            .filter(type => created.some(event => event.entity === type))
+            .map((type) => {
+                const count = created.filter(event => event.entity === type).length
+                const def = entityOf(type)
+                return `${count} ${(count === 1 ? def.singular : def.plural).toLowerCase()}`
+            })
+        const head = works.length === 1 ? `${eventTitle(works[0]!)} created` : `${works.length} labworks created`
+        summaries.push({
+            root: works[0]!,
+            text: others.length > 0 ? `${head}, together with ${formatList(others)}` : head,
+            batch: true,
+        })
+    }
+
     for (const event of events) {
-        if (event.action === 'CREATED') {
+        if (event.action === 'CREATED' && !imported) {
             summaries.push({root: event, text: `${eventTitle(event)} created`})
         } else if (event.action === 'UPDATED') {
             summaries.push({root: event, text: `${eventTitle(event)} updated`})

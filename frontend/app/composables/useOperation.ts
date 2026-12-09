@@ -19,9 +19,9 @@ export function useOperation<T>(run: () => Promise<T>) {
     }
     catch (e) {
       const failure = e as ApiError
-      const fields = Object.entries(failure.fields).map(([field, message]) => `${field} ${message}`)
+      const fields = Object.entries(failure.fields).map(([field, message]) => fieldMessage(field, message))
       result.value = undefined
-      error.value = fields.join('; ') || failure.message
+      error.value = fields.join(' ') || failure.message
     }
     finally {
       pending.value = false

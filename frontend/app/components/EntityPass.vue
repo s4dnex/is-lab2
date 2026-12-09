@@ -16,6 +16,17 @@ const props = defineProps<{
 }>()
 
 const def = entities[props.entity]
+const { canModify, isMine } = useSession()
+
+/** "Owned by anna · only the owner or an administrator can change it", or "Owned by you". */
+const ownerLine = computed(() => {
+  const owner = props.row?.owner
+  if (!owner) {
+    return ''
+  }
+  const line = `Owned by ${isMine(owner) ? 'you' : owner.username}`
+  return canModify(props.row) || props.deleted ? line : `${line} · only the owner or an administrator can change it`
+})
 
 const segments = computed<Segment[]>(() => (props.row ? def.segments(props.row) : []))
 
@@ -90,9 +101,17 @@ function isLong(pair: Pair): boolean {
     @focusin="noticed"
   >
     <header class="pass__head">
-      <h2 class="pass__name">
-        <span class="pass__num">#{{ row.id }}</span>{{ ' ' }}<span class="pass__title-text">{{ def.name(row) || def.singular }}</span>
-      </h2>
+      <div class="pass__who">
+        <h2 class="pass__name">
+          <span class="pass__num">#{{ row.id }}</span>{{ ' ' }}<span class="pass__title-text">{{ def.name(row) || def.singular }}</span>
+        </h2>
+        <p
+          v-if="ownerLine"
+          class="pass__owner"
+        >
+          {{ ownerLine }}
+        </p>
+      </div>
       <p
         v-if="deleted"
         class="pass__deleted"

@@ -15,10 +15,11 @@ invalid values on purpose, filters and sorts the table, and runs the special ope
 
 ## Product Purpose
 
-An information system for managing `LabWork` objects (variant 11295 of lab 1, ITMO "Информационные системы") together
-with the objects they reference: `Coordinates`, `Discipline`, `Person` and `Location`. Success means every requirement
-in `README.md` can be demonstrated quickly and without explanation, and the instructor never runs into a broken state, a
-silent failure or an unclear error.
+An information system for managing `LabWork` objects (ITMO "Информационные системы", lab 1 and its continuation, lab
+2, variant 888444) together with the objects they reference: `Coordinates`, `Discipline`, `Person` and `Location`.
+Lab 2 adds users and ownership, import of labworks from a file, the import history and business uniqueness rules.
+Success means every requirement in `README.md` can be demonstrated quickly and without explanation, and the instructor
+never runs into a broken state, a silent failure or an unclear error.
 
 ## Positioning
 
@@ -32,6 +33,8 @@ shows that each requirement is met.
 - The instructor drives with the mouse and keyboard and deliberately tries invalid input.
 - Several clients are open at once; changes made in one must appear in the others automatically (server-sent events,
   shown as the "Live updates" indicator).
+- Two users are shown side by side, typically an ordinary user and the administrator. The session is a cookie, so the
+  second user signs in from a private window or another browser.
 - Deployed as one WAR on the university server: the Spring backend serves both the REST API and the generated Nuxt
   frontend.
 
@@ -48,6 +51,14 @@ shows that each requirement is met.
   maximal `description`, count of works by a given author, lowering the difficulty of a work by N steps, adding a work
   to a discipline's programme. These run as database functions on the server.
 - Invalid input is limited where possible and always explained with a specific message.
+- Every page needs a signed-in user; signing in and creating an account share one page. Everyone sees every object, but
+  an ordinary user may change and delete only own objects (an administrator may change all). The actions stay in place
+  on other users' objects, unavailable, and say why; a deletion that would cascade to another user's objects is refused.
+- Uniqueness rules of the business logic (a person's passport ID, a discipline's name, a labwork's name within its
+  discipline) are checked by the server; a broken rule is shown next to its field.
+- Imports page: a PNG with one QR code (JSON → Deflate → QR → PNG) is imported whole or not at all, with every error of
+  a refused file listed by its path; the history shows own imports, or every user's to an administrator, and updates
+  live; a maker of import files builds the PNG in the browser from typed JSON.
 - Navigation between parts of the system goes through a menu.
 - All business operations run on the server; the client only displays and submits.
 - The API contract in `doc/api` (bundled in `out/openapi.yaml`) is maintained by the student; the frontend follows it.

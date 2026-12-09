@@ -265,7 +265,7 @@ async function submit() {
               :id="errorId(field)"
               class="field__error"
             >
-              {{ field.label }} {{ errors[field.key] }}.
+              {{ fieldMessage(field.label, errors[field.key]!) }}
             </p>
           </div>
         </div>

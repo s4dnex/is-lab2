@@ -30,6 +30,11 @@ export function formatEnum(value: string): string {
     return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
+/** The text as a sentence: it ends with a full stop. */
+export function sentence(text: string): string {
+    return /[.!?…]$/.test(text) ? text : `${text}.`
+}
+
 export function formatList(items: string[]): string {
     if (items.length <= 1) {
         return items.join('')

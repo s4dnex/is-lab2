@@ -11,6 +11,8 @@ const labWork = computed(() => row.value as LabWork | null)
 const deleted = computed(() => (deletion.value ? deletionNote(deletion.value) : ''))
 const formOpen = ref(false)
 const deleteOpen = ref(false)
+const {canModify, lockedReason} = useSession()
+const locked = computed(() => !canModify(labWork.value))
 
 useHead(() => ({title: labWork.value ? `${labWork.value.name} · Labworks` : 'Labwork'}))
 </script>
@@ -65,13 +67,17 @@ useHead(() => ({title: labWork.value ? `${labWork.value.name} · Labworks` : 'La
       >
         <button
             class="button button--primary"
-            @click="formOpen = true"
+            :aria-disabled="locked ? 'true' : undefined"
+            :title="locked ? lockedReason(labWork) : undefined"
+            @click="formOpen = !locked"
         >
           Edit
         </button>
         <button
             class="button button--danger-quiet"
-            @click="deleteOpen = true"
+            :aria-disabled="locked ? 'true' : undefined"
+            :title="locked ? lockedReason(labWork) : undefined"
+            @click="deleteOpen = !locked"
         >
           Delete
         </button>

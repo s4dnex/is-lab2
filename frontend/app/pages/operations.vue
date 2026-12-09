@@ -4,6 +4,21 @@ import type {Row} from '~/utils/entities'
 
 const {api} = useApi()
 const {remember} = useOwnActions()
+const {canModify} = useSession()
+
+// Lowering the difficulty and adding to a discipline change a labwork, so an ordinary user may
+// run them on own labworks only; the discipline may be anyone's.
+const works = useAll('labworks')
+
+/** Why the operation cannot run on the chosen labwork, or nothing when it can. */
+function lockedNote(id: string, action: string): string {
+  const work = works.rows.value.find(row => String(row.id) === id) as LabWork | undefined
+  if (!work || canModify(work)) {
+    return ''
+  }
+  return `Labwork #${work.id} belongs to ${work.owner.username}: only its owner or an administrator can ${action}.`
+}
+
 
 const sum = useOperation(() => api<{ sum: number }>('/api/labworks/minimal-point-sum'))
 
@@ -26,6 +41,7 @@ const stepsError = computed(() => {
   return Number(steps.value) >= 1 ? '' : 'Steps must be at least 1.'
 })
 const stepsTouched = ref(false)
+const loweredLocked = computed(() => lockedNote(loweredId.value, 'lower its difficulty'))
 const lowered = useOperation(() => {
   remember('LABWORK', Number(loweredId.value))
   return api<LabWork>(`/api/labworks/${loweredId.value}/difficulty`, {
@@ -43,6 +59,7 @@ function lower() {
 
 const addedId = ref('')
 const disciplineId = ref('')
+const addedLocked = computed(() => lockedNote(addedId.value, 'add it to a discipline'))
 const added = useOperation(() => {
   remember('LABWORK', Number(addedId.value))
   return api<LabWork>(`/api/disciplines/${disciplineId.value}/labworks/${addedId.value}`, {method: 'PUT'})
@@ -274,7 +291,7 @@ function personLabel(row: Row): string {
             >&nbsp;</span>
             <button
                 class="button"
-                :disabled="lowered.pending || loweredId === ''"
+                :disabled="lowered.pending || loweredId === '' || loweredLocked !== ''"
                 @click="lower"
             >
               Lower
@@ -284,6 +301,7 @@ function personLabel(row: Row): string {
         <OperationResult
             :operation="lowered"
             :waiting="loweredId === '' ? 'Choose a labwork to lower its difficulty.' : undefined"
+            :blocked="loweredLocked || undefined"
         >
           <template v-if="lowered.result">
             <p class="result__value">
@@ -350,7 +368,7 @@ function personLabel(row: Row): string {
           </div>
           <button
               class="button"
-              :disabled="added.pending || addedId === '' || disciplineId === ''"
+              :disabled="added.pending || addedId === '' || disciplineId === '' || addedLocked !== ''"
               @click="added.execute"
           >
             Add
@@ -359,6 +377,7 @@ function personLabel(row: Row): string {
         <OperationResult
             :operation="added"
             :waiting="addedId === '' || disciplineId === '' ? 'Choose a labwork and a discipline to add it to.' : undefined"
+            :blocked="addedLocked || undefined"
         >
           <template v-if="added.result">
             <p class="result__value">
