@@ -1,58 +1,54 @@
 package sadnex.is.service;
 
 import jakarta.persistence.criteria.Predicate;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
-import sadnex.is.dto.LabWorkFilter;
-import sadnex.is.dto.LabWorkRequest;
-import sadnex.is.dto.LabWorkResponse;
-import sadnex.is.dto.PageResponse;
+import sadnex.is.dto.request.LabWorkFilter;
+import sadnex.is.dto.request.LabWorkRequest;
+import sadnex.is.dto.response.LabWorkResponse;
+import sadnex.is.dto.response.PageResponse;
 import sadnex.is.entity.Coordinates;
 import sadnex.is.entity.Discipline;
 import sadnex.is.entity.LabWork;
 import sadnex.is.entity.Person;
 import sadnex.is.event.ChangeAction;
 import sadnex.is.event.ChangeEvent;
-import sadnex.is.event.ChangeEventPublisher;
 import sadnex.is.event.EntityType;
 import sadnex.is.exception.InvalidFieldException;
+import sadnex.is.exception.FieldConflictException;
 import sadnex.is.exception.NotFoundException;
 import sadnex.is.mapper.LabWorkMapper;
 import sadnex.is.repository.CoordinatesRepository;
 import sadnex.is.repository.DisciplineRepository;
 import sadnex.is.repository.LabWorkRepository;
 import sadnex.is.repository.PersonRepository;
+import sadnex.is.security.CurrentUser;
+import sadnex.is.security.OwnershipGuard;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class LabWorkService {
+    public static final String NAME_TAKEN = "The discipline already has a lab work with this name";
+
     private final LabWorkRepository labWorkRepository;
     private final CoordinatesRepository coordinatesRepository;
     private final DisciplineRepository disciplineRepository;
     private final PersonRepository personRepository;
     private final LabWorkMapper mapper;
-    private final ChangeEventPublisher events;
+    private final ApplicationEventPublisher events;
+    private final CurrentUser currentUser;
+    private final OwnershipGuard guard;
 
-    public LabWorkService(LabWorkRepository labWorkRepository,
-                          CoordinatesRepository coordinatesRepository,
-                          DisciplineRepository disciplineRepository,
-                          PersonRepository personRepository,
-                          LabWorkMapper mapper,
-                          ChangeEventPublisher events) {
-        this.labWorkRepository = labWorkRepository;
-        this.coordinatesRepository = coordinatesRepository;
-        this.disciplineRepository = disciplineRepository;
-        this.personRepository = personRepository;
-        this.mapper = mapper;
-        this.events = events;
-    }
-
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PageResponse<LabWorkResponse> findAll(LabWorkFilter filter, Pageable pageable) {
         Specification<LabWork> matching = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
@@ -83,30 +79,42 @@ public class LabWorkService {
                 .orElseThrow(() -> NotFoundException.withLabWorkMessage(id));
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public LabWorkResponse create(LabWorkRequest request) {
         LabWork labWork = new LabWork();
-        Coordinates coordinates = coordinatesRepository.findById(request.coordinatesId())
-                .orElseThrow(() -> new InvalidFieldException(
-                        "coordinatesId", NotFoundException.withCoordinatesMessage(request.coordinatesId()).getMessage()));
-        Discipline discipline = request.disciplineId() == null ? null
-                : disciplineRepository.findById(request.disciplineId())
-                .orElseThrow(() -> new InvalidFieldException(
-                        "disciplineId", NotFoundException.withDisciplineMessage(request.disciplineId()).getMessage()));
-        Person author = personRepository.findById(request.authorId())
-                .orElseThrow(() -> new InvalidFieldException(
-                        "authorId", NotFoundException.withPersonMessage(request.authorId()).getMessage()));
-        mapper.apply(request, coordinates, discipline, author, labWork);
+        labWork.setOwner(currentUser.account());
+        apply(request, labWork);
+        checkName(request.name(), request.disciplineId(), null);
         labWorkRepository.saveAndFlush(labWork);
         LabWorkResponse response = mapper.toResponse(labWork);
-        events.publish(new ChangeEvent(EntityType.LABWORK, ChangeAction.CREATED, labWork.getId(), response));
+        events.publishEvent(new ChangeEvent(EntityType.LABWORK, ChangeAction.CREATED, labWork.getId(), response));
         return response;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public LabWorkResponse update(Integer id, LabWorkRequest request) {
         LabWork labWork = labWorkRepository.findById(id)
                 .orElseThrow(() -> NotFoundException.withLabWorkMessage(id));
+        guard.requireModifiable(labWork);
+        apply(request, labWork);
+        checkName(request.name(), request.disciplineId(), id);
+        labWorkRepository.flush();
+        LabWorkResponse response = mapper.toResponse(labWork);
+        events.publishEvent(new ChangeEvent(EntityType.LABWORK, ChangeAction.UPDATED, id, response));
+        return response;
+    }
+
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
+    public void delete(Integer id) {
+        LabWork labWork = labWorkRepository.findById(id)
+                .orElseThrow(() -> NotFoundException.withLabWorkMessage(id));
+        guard.requireModifiable(labWork);
+        labWorkRepository.delete(labWork);
+        labWorkRepository.flush();
+        events.publishEvent(new ChangeEvent(EntityType.LABWORK, ChangeAction.DELETED, id, null));
+    }
+
+    private void apply(LabWorkRequest request, LabWork labWork) {
         Coordinates coordinates = coordinatesRepository.findById(request.coordinatesId())
                 .orElseThrow(() -> new InvalidFieldException(
                         "coordinatesId", NotFoundException.withCoordinatesMessage(request.coordinatesId()).getMessage()));
@@ -118,18 +126,17 @@ public class LabWorkService {
                 .orElseThrow(() -> new InvalidFieldException(
                         "authorId", NotFoundException.withPersonMessage(request.authorId()).getMessage()));
         mapper.apply(request, coordinates, discipline, author, labWork);
-        labWorkRepository.flush();
-        LabWorkResponse response = mapper.toResponse(labWork);
-        events.publish(new ChangeEvent(EntityType.LABWORK, ChangeAction.UPDATED, id, response));
-        return response;
     }
 
-    @Transactional
-    public void delete(Integer id) {
-        LabWork labWork = labWorkRepository.findById(id)
-                .orElseThrow(() -> NotFoundException.withLabWorkMessage(id));
-        labWorkRepository.delete(labWork);
-        labWorkRepository.flush();
-        events.publish(new ChangeEvent(EntityType.LABWORK, ChangeAction.DELETED, id, null));
+    private void checkName(String name, Long disciplineId, Integer labWorkId) {
+        if (disciplineId == null) {
+            return;
+        }
+        boolean taken = labWorkId == null
+                ? labWorkRepository.existsByNameAndDisciplineId(name, disciplineId)
+                : labWorkRepository.existsByNameAndDisciplineIdAndIdNot(name, disciplineId, labWorkId);
+        if (taken) {
+            throw new FieldConflictException("name", NAME_TAKEN);
+        }
     }
 }
