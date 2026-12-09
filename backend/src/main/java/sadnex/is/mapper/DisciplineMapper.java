@@ -1,12 +1,16 @@
 package sadnex.is.mapper;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import sadnex.is.dto.DisciplineRequest;
-import sadnex.is.dto.DisciplineResponse;
+import sadnex.is.dto.request.DisciplineRequest;
+import sadnex.is.dto.response.DisciplineResponse;
 import sadnex.is.entity.Discipline;
 
 @Component
+@RequiredArgsConstructor
 public class DisciplineMapper {
+    private final UserMapper userMapper;
+
     public DisciplineResponse toResponse(Discipline discipline) {
         if (discipline == null) {
             return null;
@@ -15,7 +19,8 @@ public class DisciplineMapper {
                 discipline.getId(),
                 discipline.getName(),
                 discipline.getSelfStudyHours(),
-                discipline.getLabsCount()
+                discipline.getLabsCount(),
+                userMapper.toOwnerResponse(discipline.getOwner())
         );
     }
 

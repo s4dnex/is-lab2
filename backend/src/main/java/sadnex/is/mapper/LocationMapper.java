@@ -1,12 +1,16 @@
 package sadnex.is.mapper;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import sadnex.is.dto.LocationRequest;
-import sadnex.is.dto.LocationResponse;
+import sadnex.is.dto.request.LocationRequest;
+import sadnex.is.dto.response.LocationResponse;
 import sadnex.is.entity.Location;
 
 @Component
+@RequiredArgsConstructor
 public class LocationMapper {
+    private final UserMapper userMapper;
+
     public LocationResponse toResponse(Location location) {
         if (location == null) {
             return null;
@@ -16,7 +20,8 @@ public class LocationMapper {
                 location.getX(),
                 location.getY(),
                 location.getZ(),
-                location.getName()
+                location.getName(),
+                userMapper.toOwnerResponse(location.getOwner())
         );
     }
 
