@@ -5,5 +5,6 @@ public enum EntityType {
     COORDINATES,
     DISCIPLINE,
     PERSON,
-    LOCATION
+    LOCATION,
+    IMPORT
 }

@@ -1,43 +1,34 @@
-package sadnex.is.controller;
+package sadnex.is.event;
 
 import jakarta.annotation.PreDestroy;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
-import sadnex.is.event.ChangeEvent;
 
 import java.io.IOException;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+@Slf4j
 @Component
 public class ChangeEventBroadcaster {
-    private static final Logger log = LoggerFactory.getLogger(ChangeEventBroadcaster.class);
-
     private static final String EVENT_NAME = "change";
 
     private final Set<SseEmitter> emitters = ConcurrentHashMap.newKeySet();
 
     public SseEmitter subscribe() {
-        // The stream stays open until the client disconnects.
         SseEmitter emitter = new SseEmitter(0L);
         emitter.onCompletion(() -> emitters.remove(emitter));
         emitter.onTimeout(() -> emitters.remove(emitter));
         emitter.onError(error -> emitters.remove(emitter));
         emitters.add(emitter);
-        // Makes the response headers reach the client right away.
         send(emitter, SseEmitter.event().comment("connected"));
         return emitter;
     }
 
-    /**
-     * Runs after the modifying transaction has been committed,
-     * so clients never learn about changes that were rolled back.
-     */
     @TransactionalEventListener(fallbackExecution = true)
     public void onChange(ChangeEvent event) {
         log.debug("Broadcasting {} to {} client(s)", event, emitters.size());
@@ -46,9 +37,6 @@ public class ChangeEventBroadcaster {
         }
     }
 
-    /**
-     * Keeps idle connections from being closed by proxies and detects clients that are gone.
-     */
     @Scheduled(fixedRateString = "${app.events.heartbeat-interval:20s}")
     public void sendHeartbeat() {
         for (SseEmitter emitter : emitters) {
