@@ -6,12 +6,16 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import org.eclipse.persistence.annotations.BatchFetch;
+import org.eclipse.persistence.annotations.BatchFetchType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,12 +24,18 @@ import java.util.List;
 @Table(name = "location")
 @Getter
 @Setter
-public class Location {
+public class Location implements Owned {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     @Setter(AccessLevel.NONE)
     private Long id;
+
+    @NotNull
+    @ManyToOne(optional = false)
+    @BatchFetch(BatchFetchType.IN)
+    @JoinColumn(name = "owner_id", nullable = false, updatable = false)
+    private User owner;
 
     @Column(name = "x", nullable = false)
     private float x;

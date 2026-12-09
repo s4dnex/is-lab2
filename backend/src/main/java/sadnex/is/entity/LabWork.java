@@ -7,6 +7,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
@@ -22,18 +23,24 @@ import org.eclipse.persistence.annotations.BatchFetchType;
 import org.eclipse.persistence.annotations.JoinFetch;
 import org.eclipse.persistence.annotations.JoinFetchType;
 
-import java.util.Date;
+import java.time.Instant;
 
 @Entity
-@Table(name = "labwork")
+@Table(name = "labwork", indexes = @Index(name = "labwork_name_discipline_idx", columnList = "name, discipline_id"))
 @Getter
 @Setter
-public class LabWork {
+public class LabWork implements Owned {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", columnDefinition = "SERIAL CHECK (id > 0)")
     @Setter(AccessLevel.NONE)
     private Integer id;
+
+    @NotNull
+    @ManyToOne(optional = false)
+    @BatchFetch(BatchFetchType.IN)
+    @JoinColumn(name = "owner_id", nullable = false, updatable = false)
+    private User owner;
 
     @NotBlank
     @Column(name = "name", columnDefinition = "TEXT NOT NULL CHECK (btrim(name) <> '')")
@@ -48,7 +55,7 @@ public class LabWork {
     @Column(name = "creation_date", updatable = false,
             columnDefinition = "TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()")
     @Setter(AccessLevel.NONE)
-    private Date creationDate;
+    private Instant creationDate;
 
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
@@ -75,6 +82,6 @@ public class LabWork {
 
     @PrePersist
     void assignCreationDate() {
-        creationDate = new Date();
+        creationDate = Instant.now();
     }
 }
