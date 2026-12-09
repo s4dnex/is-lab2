@@ -1,4 +1,4 @@
-package sadnex.is.controller;
+package sadnex.is.config;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
