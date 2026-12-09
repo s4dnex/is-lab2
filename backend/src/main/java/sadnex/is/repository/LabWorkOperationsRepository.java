@@ -5,6 +5,7 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import org.postgresql.util.PSQLException;
 import org.springframework.stereotype.Repository;
+import sadnex.is.entity.LabWork;
 import sadnex.is.exception.ConflictException;
 
 import java.util.List;
@@ -12,9 +13,6 @@ import java.util.Optional;
 
 @Repository
 public class LabWorkOperationsRepository {
-    /**
-     * The SQLSTATE PostgreSQL assigns to an error raised by RAISE EXCEPTION in a function.
-     */
     private static final String RAISED_BY_FUNCTION = "P0001";
 
     @PersistenceContext
@@ -42,9 +40,6 @@ public class LabWorkOperationsRepository {
         return count.longValue();
     }
 
-    /**
-     * @throws ConflictException if the function refuses to lower the difficulty
-     */
     public void decreaseDifficulty(int labWorkId, int steps) {
         call(entityManager
                 .createNativeQuery(
@@ -53,9 +48,6 @@ public class LabWorkOperationsRepository {
                 .setParameter(2, steps));
     }
 
-    /**
-     * @throws ConflictException if the function refuses to add the lab work to the discipline
-     */
     public void addToDiscipline(int labWorkId, long disciplineId) {
         call(entityManager
                 .createNativeQuery(
@@ -64,10 +56,11 @@ public class LabWorkOperationsRepository {
                 .setParameter(2, disciplineId));
     }
 
-    /**
-     * Calls a function and turns the exception it raises into a {@link ConflictException}
-     * with the same message. Any other failure is passed on unchanged.
-     */
+    public LabWork reload(LabWork labWork) {
+        entityManager.refresh(labWork);
+        return labWork;
+    }
+    
     private static void call(Query function) {
         try {
             function.getSingleResult();
