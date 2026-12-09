@@ -1,7 +1,9 @@
 package sadnex.is.controller;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -12,21 +14,25 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import sadnex.is.dto.DecreaseDifficultyRequest;
-import sadnex.is.dto.LabWorkFilter;
-import sadnex.is.dto.LabWorkRequest;
-import sadnex.is.dto.LabWorkResponse;
-import sadnex.is.dto.MinimalPointSumResponse;
-import sadnex.is.dto.PageParams;
-import sadnex.is.dto.PageResponse;
+import org.springframework.web.util.UriComponentsBuilder;
+import sadnex.is.dto.request.DecreaseDifficultyRequest;
+import sadnex.is.dto.request.LabWorkFilter;
+import sadnex.is.dto.request.LabWorkRequest;
+import sadnex.is.dto.request.PageParams;
+import sadnex.is.dto.response.LabWorkResponse;
+import sadnex.is.dto.response.MinimalPointSumResponse;
+import sadnex.is.dto.response.PageResponse;
 import sadnex.is.service.LabWorkOperationsService;
 import sadnex.is.service.LabWorkService;
 
 import java.util.Set;
 
 @RestController
-@RequestMapping("/api/labworks")
+@RequestMapping(LabWorkController.PATH)
+@RequiredArgsConstructor
 public class LabWorkController {
+    static final String PATH = "/api/labworks";
+
     private static final Set<String> SORTABLE = Set.of(
             "id", "name", "coordinates.x", "coordinates.y", "creationDate", "description",
             "difficulty", "discipline.name", "minimalPoint", "author.name");
@@ -34,20 +40,15 @@ public class LabWorkController {
     private final LabWorkService service;
     private final LabWorkOperationsService operations;
 
-    public LabWorkController(LabWorkService service, LabWorkOperationsService operations) {
-        this.service = service;
-        this.operations = operations;
-    }
-
     @GetMapping
     public PageResponse<LabWorkResponse> list(@Valid PageParams pageParams, LabWorkFilter filter) {
         return service.findAll(filter, pageParams.toPageable(SORTABLE));
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public LabWorkResponse create(@Valid @RequestBody LabWorkRequest request) {
-        return service.create(request);
+    public ResponseEntity<LabWorkResponse> create(@Valid @RequestBody LabWorkRequest request, UriComponentsBuilder uri) {
+        LabWorkResponse created = service.create(request);
+        return ResponseEntity.created(uri.path(PATH + "/{id}").build(created.id())).body(created);
     }
 
     @GetMapping("/{id}")
