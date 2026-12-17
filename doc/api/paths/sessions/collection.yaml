@@ -3,7 +3,8 @@ post:
   operationId: signIn
   summary: Sign in
   description: |
-    Creating a session is signing in.
+    Creating a session is signing in: the answer sets the cookies `access_token` and
+    `refresh_token`. The session lasts until it is signed out, revoked, or not renewed for 7 days.
   security: [ ]
   requestBody:
     required: true
@@ -21,10 +22,10 @@ post:
             type: string
             format: uri
         Set-Cookie:
-          description: The session cookie.
+          description: Two such headers, `access_token` (`Path=/`) and `refresh_token` (`Path=/api/sessions`).
           schema:
             type: string
-            example: JSESSIONID=1F2085FE3F1FCA27E3AA9D4C2233F907; Path=/; HttpOnly; SameSite=Lax
+            example: access_token=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl; Path=/; Max-Age=900; HttpOnly; SameSite=Strict
       content:
         application/json:
           schema:

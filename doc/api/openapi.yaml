@@ -18,8 +18,12 @@ info:
 
     ## Users and ownership
 
-    - Every endpoint except registration and signing in needs a session: sign in with
-      `POST /api/sessions` and send the `JSESSIONID` cookie it sets. Without it the answer is `401`.
+    - Signing in (`POST /api/sessions`) sets two `HttpOnly` cookies. `access_token` is a short-lived
+      JWT that every endpoint needs, except registration and those of the session itself; without a
+      valid one the answer is `401`. `refresh_token` is sent only to `/api/sessions`. Tokens are
+      accepted and sent only in these cookies, never in a header or a body.
+    - When the access token expires, `POST /api/sessions/current/tokens` exchanges the refresh token
+      for a new pair. A refresh token can be used once: presenting a used one revokes the session.
     - Every object belongs to the user who created it (`owner`). Everyone signed in sees every object.
       An ordinary user (`USER`) may change and delete only own objects, otherwise the answer is `403`;
       an administrator (`ADMIN`) may change and delete every object.
@@ -60,7 +64,7 @@ tags:
   - name: Sessions
 
 security:
-  - session: [ ]
+  - accessToken: [ ]
 
 paths:
   /api/labworks:
@@ -129,13 +133,22 @@ paths:
   /api/sessions/current:
     $ref: "./paths/sessions/current.yaml"
 
+  /api/sessions/current/tokens:
+    $ref: "./paths/sessions/tokens.yaml"
+
 components:
   securitySchemes:
-    session:
+    accessToken:
       type: apiKey
       in: cookie
-      name: JSESSIONID
-      description: The session cookie set by `POST /api/sessions`.
+      name: access_token
+      description: The JWT (HS256) in the `HttpOnly` cookie set by `POST /api/sessions`.
+
+    refreshToken:
+      type: apiKey
+      in: cookie
+      name: refresh_token
+      description: The opaque refresh token in the `HttpOnly` cookie set by `POST /api/sessions`.
 
   headers:
     Location:

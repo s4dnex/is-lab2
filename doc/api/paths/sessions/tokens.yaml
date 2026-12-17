@@ -1,0 +1,30 @@
+post:
+  tags: [ Sessions ]
+  operationId: renewSession
+  summary: Renew the session
+  description: |
+    Exchanges the refresh token for a new access token and a new refresh token, both set as
+    cookies. The old refresh token cannot be used again: if it is presented later, the whole session
+    is revoked, since somebody has a copy of the token.
+  security:
+    - refreshToken: [ ]
+  responses:
+    '204':
+      description: The session is renewed.
+      headers:
+        Set-Cookie:
+          description: Two such headers, `access_token` (`Path=/`) and `refresh_token` (`Path=/api/sessions`).
+          schema:
+            type: string
+    '401':
+      description: The refresh token is missing, expired, revoked or already used.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/Problem"
+    '409':
+      description: The session is being renewed by a concurrent request; it stays valid.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/Problem"

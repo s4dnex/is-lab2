@@ -2,7 +2,7 @@ get:
   tags: [ Sessions ]
   operationId: getCurrentSession
   summary: Get the signed-in user
-  description: Lets a client find out whether its session cookie is still valid, and who it signs in.
+  description: Lets a client find out whether its access token is still valid, and who it signs in.
   responses:
     '200':
       description: The signed-in user.
@@ -16,9 +16,12 @@ delete:
   tags: [ Sessions ]
   operationId: signOut
   summary: Sign out
-  description: Invalidates the session; the cookie is of no use afterwards.
+  description: |
+    Revokes the refresh token and deletes both cookies. Works without a valid access token, too.
+    An access token copied before stays valid until it expires.
+  security:
+    - refreshToken: [ ]
+    - { }
   responses:
     '204':
       description: Signed out.
-    '401':
-      $ref: "../../openapi.yaml#/components/responses/Unauthorized"

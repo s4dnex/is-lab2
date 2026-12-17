@@ -1,4 +1,4 @@
-description: The client has not signed in.
+description: The client has not signed in, or the token is invalid or has expired.
 content:
   application/problem+json:
     schema:
