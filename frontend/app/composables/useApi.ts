@@ -26,23 +26,68 @@ interface RequestOptions {
   fresh?: boolean
 }
 
-/** The requests that sign in or register: their 401 is a wrong password, not an ended session. */
+let renewal: Promise<void> | null = null
+
+/**
+ * Exchanges the refresh token for new tokens; both are HttpOnly cookies, so the client only asks.
+ * A refresh token is good for one exchange, so requests that fail together share one, and the
+ * lock keeps other tabs of the browser waiting for it. Fails with 401 when the session is over.
+ */
+export function renewSession(baseURL: string): Promise<void> {
+  const renew = async () => {
+    try {
+      await $fetch('/api/sessions/current/tokens', { baseURL, method: 'POST', credentials: 'include' })
+    }
+    catch (error) {
+      const failure = toApiError(error)
+      // 409: another tab has just renewed the session, and its cookies are shared.
+      if (failure.status !== 409) {
+        throw failure
+      }
+    }
+  }
+  // Web Locks exist only in a secure context: HTTPS or localhost.
+  renewal ??= (navigator.locks ? navigator.locks.request('renew-session', renew) : renew())
+    .finally(() => {
+      renewal = null
+    })
+  return renewal
+}
+
+/** The requests that sign in or register: their 401 is a wrong password, not an expired token. */
 const SIGN_IN_PATHS = ['/api/sessions', '/api/users']
 
 export function useApi() {
   const baseURL = useRuntimeConfig().public.apiBase
 
   async function send<T>(path: string, { fresh: _, ...options }: RequestOptions): Promise<T> {
+    const request = async () => {
+      try {
+        // The cookies with the tokens go with every request, also to the dev server on another port.
+        return await $fetch<T>(path, { baseURL, credentials: 'include', ...options })
+      }
+      catch (error) {
+        throw toApiError(error)
+      }
+    }
     try {
-      // The session cookie goes with every request, also to the dev server on another port.
-      return await $fetch<T>(path, { baseURL, credentials: 'include', ...options })
+      return await request()
     }
     catch (error) {
-      const failure = toApiError(error)
-      if (failure.status === 401 && !(options.method === 'POST' && SIGN_IN_PATHS.includes(path))) {
+      if ((error as ApiError).status !== 401 || (options.method === 'POST' && SIGN_IN_PATHS.includes(path))) {
+        throw error
+      }
+    }
+    // The access token has expired: renew it and send the request once more.
+    try {
+      await renewSession(baseURL)
+      return await request()
+    }
+    catch (error) {
+      if ((error as ApiError).status === 401) {
         sessionEnded()
       }
-      throw failure
+      throw error
     }
   }
 

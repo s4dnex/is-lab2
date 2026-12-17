@@ -34,15 +34,14 @@ export function connectLive() {
     connected.value = false
     lost = true
     // The browser reconnects by itself after a network failure, but not after an answer other
-    // than the stream, e.g. 401 when the session ended with a restart of the server. Then a
-    // request finds out whether the user is still signed in (a 401 sends them to sign in), and
-    // the stream is opened anew.
+    // than the stream, e.g. 401 when the access token has expired.
+    // Then the session is renewed (a 401 sends the user to sign in), and the stream is opened anew.
     if (source?.readyState === EventSource.CLOSED) {
       source = null
       retry = setTimeout(() => {
-        $fetch('/api/sessions/current', { baseURL, credentials: 'include' })
+        renewSession(baseURL)
           .then(() => connectLive())
-          .catch((error: { status?: number }) => {
+          .catch((error: ApiError) => {
             if (error.status === 401) {
               // The sign-in opens the stream again.
               sessionEnded()

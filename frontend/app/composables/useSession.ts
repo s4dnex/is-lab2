@@ -1,9 +1,10 @@
 import type { Router } from 'vue-router'
 import type { Owner, User } from '~/types/api'
 
-// The signed-in user, shared by the whole application. The server keeps the session and sends
-// its cookie; the client only asks who it signs in (GET /api/sessions/current). Every page but
-// the sign-in page needs a user (middleware/auth.global.ts).
+// The signed-in user, shared by the whole application. The server signs them in with
+// tokens in HttpOnly cookies, which scripts cannot read, so the client asks the server who it signs in
+// (GET /api/sessions/current). Every page but the sign-in page needs a user
+// (middleware/auth.global.ts).
 
 const user = ref<User | null>(null)
 /** Whether the server has been asked who is signed in. */
@@ -34,8 +35,9 @@ function signedOut() {
 }
 
 /**
- * The server answered 401 to a request made while signed in: the session has ended, e.g. the
- * server was restarted. The user is sent to the sign-in page and comes back after signing in.
+ * The server answered 401 to a request made while signed in, and the session could not be renewed,
+ * e.g. the refresh token has expired or was revoked. The user is sent to the sign-in page and comes
+ * back after signing in.
  */
 export function sessionEnded() {
   if (!user.value) {
@@ -60,7 +62,7 @@ export function useSession() {
   // The address of the event stream is read here, before the sign-in opens it.
   useLiveStatus()
 
-  /** Asks the server once whether the session cookie still signs someone in. */
+  /** Asks the server once whether the cookies still sign someone in. */
   function check(): Promise<void> {
     checked ??= api<User>('/api/sessions/current', { fresh: true })
       .then(signedIn)
