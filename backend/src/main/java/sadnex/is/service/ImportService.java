@@ -11,7 +11,7 @@ import sadnex.is.exception.SqlStates;
 import sadnex.is.security.CurrentUser;
 import sadnex.is.security.UserPrincipal;
 import sadnex.is.util.ImportFileReader;
-import sadnex.is.util.QrImportCodec;
+import sadnex.is.util.QrImportDecoder;
 
 import java.io.IOException;
 
@@ -19,7 +19,7 @@ import java.io.IOException;
 @Service
 @RequiredArgsConstructor
 public class ImportService {
-    private final QrImportCodec codec;
+    private final QrImportDecoder decoder;
     private final ImportFileReader reader;
     private final LabWorkImporter importer;
     private final ImportHistoryService history;
@@ -29,7 +29,7 @@ public class ImportService {
         UserPrincipal principal = currentUser.principal();
         long operationId = history.start(principal.getId(), upload.getOriginalFilename());
         try {
-            ImportFileRequest file = reader.read(codec.decode(upload.getBytes()));
+            ImportFileRequest file = reader.read(decoder.decode(upload.getBytes()));
             int added = importer.importAll(file, principal.getId());
             return history.succeed(operationId, added);
         } catch (ImportFileException e) {

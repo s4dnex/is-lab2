@@ -5,7 +5,7 @@ import QRCode from 'qrcode'
 //
 //   JSON → Deflate (zlib) → QR code → PNG
 //
-// The server reads the file the other way round (QrImportCodec) and checks every record.
+// The server reads the file the other way round (QrImportDecoder) and checks every record.
 
 /** The most bytes one QR code holds: version 40 with the lowest error correction (L). */
 export const QR_CAPACITY = 2953
