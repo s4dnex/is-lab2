@@ -28,6 +28,6 @@ public class WebConfig implements WebMvcConfigurer {
     }
 
     private static boolean isPage(String path) {
-        return !path.matches("(api|actuator)(/.*)?") && StringUtils.getFilenameExtension(path) == null;
+        return !path.matches("api(/.*)?") && StringUtils.getFilenameExtension(path) == null;
     }
 }

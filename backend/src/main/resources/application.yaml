@@ -21,12 +21,6 @@ spring:
     locale: en
     locale-resolver: fixed
 
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health
-
 server:
   port: ${PORT:8080}
 

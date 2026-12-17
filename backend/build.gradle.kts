@@ -21,7 +21,6 @@ dependencies {
     implementation(libs.postgresql)
     implementation(libs.zxing.core)
     implementation(libs.zxing.javase)
-    implementation(libs.spring.boot.starter.actuator)
 
     compileOnly(libs.lombok)
     annotationProcessor(platform(SpringBootPlugin.BOM_COORDINATES))
