@@ -18,7 +18,7 @@ import sadnex.is.event.ChangeAction;
 import sadnex.is.event.ChangeEvent;
 import sadnex.is.event.EntityType;
 import sadnex.is.exception.NotFoundException;
-import sadnex.is.mapper.UserMapper;
+import sadnex.is.mapper.ImportOperationMapper;
 import sadnex.is.repository.ImportOperationRepository;
 import sadnex.is.repository.UserRepository;
 import sadnex.is.security.CurrentUser;
@@ -35,7 +35,7 @@ public class ImportHistoryService {
     private final ImportOperationRepository operations;
     private final UserRepository users;
     private final CurrentUser currentUser;
-    private final UserMapper userMapper;
+    private final ImportOperationMapper mapper;
     private final ApplicationEventPublisher events;
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -43,14 +43,14 @@ public class ImportHistoryService {
         UserPrincipal principal = currentUser.principal();
         return PageResponse.of(principal.isAdmin()
                 ? operations.findAll(pageable)
-                : operations.findAllByUserId(principal.getId(), pageable), this::toResponse);
+                : operations.findAllByUserId(principal.getId(), pageable), mapper::toResponse);
     }
 
     @Transactional(readOnly = true)
     public ImportOperationResponse findById(Long id) {
         UserPrincipal principal = currentUser.principal();
         return (principal.isAdmin() ? operations.findById(id) : operations.findByIdAndUserId(id, principal.getId()))
-                .map(this::toResponse)
+                .map(mapper::toResponse)
                 .orElseThrow(() -> new NotFoundException("Import operation with id " + id + " not found"));
     }
 
@@ -63,7 +63,7 @@ public class ImportHistoryService {
                 : fileName.substring(0, Math.min(fileName.length(), MAX_FILE_NAME_LENGTH)));
         operation.setStartedAt(Instant.now());
         operations.saveAndFlush(operation);
-        publish(operation, ChangeAction.CREATED);
+        events.publishEvent(new ChangeEvent(EntityType.IMPORT, ChangeAction.CREATED, operation.getId(), null));
         return operation.getId();
     }
 
@@ -72,8 +72,8 @@ public class ImportHistoryService {
         ImportOperation operation = finish(id, ImportStatus.SUCCEEDED);
         operation.setAddedCount(addedCount);
         operations.flush();
-        publish(operation, ChangeAction.UPDATED);
-        return toResponse(operation);
+        events.publishEvent(new ChangeEvent(EntityType.IMPORT, ChangeAction.UPDATED, id, null));
+        return mapper.toResponse(operation);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -81,7 +81,7 @@ public class ImportHistoryService {
         ImportOperation operation = finish(id, ImportStatus.FAILED);
         operation.setError(error);
         operations.flush();
-        publish(operation, ChangeAction.UPDATED);
+        events.publishEvent(new ChangeEvent(EntityType.IMPORT, ChangeAction.UPDATED, id, null));
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -100,21 +100,5 @@ public class ImportHistoryService {
         operation.setStatus(status);
         operation.setFinishedAt(Instant.now());
         return operation;
-    }
-
-    private void publish(ImportOperation operation, ChangeAction action) {
-        events.publishEvent(new ChangeEvent(EntityType.IMPORT, action, operation.getId(), null));
-    }
-
-    private ImportOperationResponse toResponse(ImportOperation operation) {
-        return new ImportOperationResponse(
-                operation.getId(),
-                operation.getStatus(),
-                userMapper.toOwnerResponse(operation.getUser()),
-                operation.getFileName(),
-                operation.getStartedAt(),
-                operation.getFinishedAt(),
-                operation.getAddedCount(),
-                operation.getError());
     }
 }
