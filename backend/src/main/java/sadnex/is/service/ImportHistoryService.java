@@ -40,7 +40,7 @@ public class ImportHistoryService {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PageResponse<ImportOperationResponse> findAll(Pageable pageable) {
-        UserPrincipal principal = currentUser.principal();
+        UserPrincipal principal = currentUser.getPrincipal();
         return PageResponse.of(principal.isAdmin()
                 ? operations.findAll(pageable)
                 : operations.findAllByUserId(principal.getId(), pageable), mapper::toResponse);
@@ -48,7 +48,7 @@ public class ImportHistoryService {
 
     @Transactional(readOnly = true)
     public ImportOperationResponse findById(Long id) {
-        UserPrincipal principal = currentUser.principal();
+        UserPrincipal principal = currentUser.getPrincipal();
         return (principal.isAdmin() ? operations.findById(id) : operations.findByIdAndUserId(id, principal.getId()))
                 .map(mapper::toResponse)
                 .orElseThrow(() -> new NotFoundException("Import operation with id " + id + " not found"));

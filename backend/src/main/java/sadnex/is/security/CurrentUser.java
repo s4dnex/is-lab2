@@ -13,7 +13,7 @@ import sadnex.is.repository.UserRepository;
 public class CurrentUser {
     private final UserRepository users;
 
-    public UserPrincipal principal() {
+    public UserPrincipal getPrincipal() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.getPrincipal() instanceof UserPrincipal principal) {
             return principal;
@@ -21,7 +21,7 @@ public class CurrentUser {
         throw new UnauthorizedException();
     }
 
-    public User account() {
-        return users.findById(principal().getId()).orElseThrow(UnauthorizedException::new);
+    public User getAccount() {
+        return users.findById(getPrincipal().getId()).orElseThrow(UnauthorizedException::new);
     }
 }

@@ -77,7 +77,7 @@ public class PersonService {
     @Transactional(isolation = Isolation.SERIALIZABLE)
     public PersonResponse create(PersonRequest request) {
         Person person = new Person();
-        person.setOwner(currentUser.account());
+        person.setOwner(currentUser.getAccount());
         Location location = request.locationId() == null ? null
                 : locationRepository.findById(request.locationId())
                 .orElseThrow(() -> new InvalidFieldException(

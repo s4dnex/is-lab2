@@ -45,8 +45,8 @@ import java.util.List;
 @EnableWebSecurity
 @EnableConfigurationProperties(JwtProperties.class)
 public class SecurityConfig {
-    @Bean
-    public SecurityFilterChain securityFilterChain(
+    @Bean("securityFilterChain")
+    public SecurityFilterChain getSecurityFilterChain(
             HttpSecurity http,
             TokenCookies tokenCookies,
             JwtService jwtService,
@@ -75,31 +75,31 @@ public class SecurityConfig {
                 .build();
     }
 
-    @Bean
-    public JwtEncoder jwtEncoder(JwtProperties properties) {
-        return NimbusJwtEncoder.withSecretKey(secretKey(properties)).algorithm(MacAlgorithm.HS256).build();
+    @Bean("jwtEncoder")
+    public JwtEncoder getJwtEncoder(JwtProperties properties) {
+        return NimbusJwtEncoder.withSecretKey(getSecretKey(properties)).algorithm(MacAlgorithm.HS256).build();
     }
 
-    @Bean
-    public JwtDecoder jwtDecoder(JwtProperties properties) {
-        return NimbusJwtDecoder.withSecretKey(secretKey(properties)).macAlgorithm(MacAlgorithm.HS256).build();
+    @Bean("jwtDecoder")
+    public JwtDecoder getJwtDecoder(JwtProperties properties) {
+        return NimbusJwtDecoder.withSecretKey(getSecretKey(properties)).macAlgorithm(MacAlgorithm.HS256).build();
     }
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
+    @Bean("passwordEncoder")
+    public PasswordEncoder getPasswordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    @Bean
-    public AuthenticationManager authenticationManager(UserDetailsService userDetailsService,
-                                                       PasswordEncoder passwordEncoder) {
+    @Bean("authenticationManager")
+    public AuthenticationManager getAuthenticationManager(UserDetailsService userDetailsService,
+                                                          PasswordEncoder passwordEncoder) {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
         provider.setPasswordEncoder(passwordEncoder);
         return new ProviderManager(provider);
     }
     
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource(
+    @Bean("corsConfigurationSource")
+    public CorsConfigurationSource getCorsConfigurationSource(
             @Value("${app.cors.allowed-origins:}") List<String> allowedOrigins) {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(allowedOrigins);
@@ -112,7 +112,7 @@ public class SecurityConfig {
         return source;
     }
 
-    private static SecretKey secretKey(JwtProperties properties) {
+    private static SecretKey getSecretKey(JwtProperties properties) {
         return new SecretKeySpec(properties.secret().getBytes(StandardCharsets.UTF_8), "HmacSHA256");
     }
 }

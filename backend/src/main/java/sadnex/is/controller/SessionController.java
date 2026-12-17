@@ -45,7 +45,7 @@ public class SessionController {
         Authentication authentication = authenticationManager.authenticate(
                 UsernamePasswordAuthenticationToken.unauthenticated(credentials.username(), credentials.password()));
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
-        cookies.refreshToken(request).ifPresent(sessions::close);
+        cookies.getRefreshToken(request).ifPresent(sessions::close);
         Tokens tokens = sessions.open(principal);
         return ResponseEntity.created(uri.path(PATH + "/" + CURRENT).build().toUri())
                 .headers(cookies.create(tokens, request))
@@ -53,13 +53,13 @@ public class SessionController {
     }
 
     @GetMapping("/" + CURRENT)
-    public UserResponse current() {
-        return mapper.toResponse(currentUser.principal());
+    public UserResponse getCurrent() {
+        return mapper.toResponse(currentUser.getPrincipal());
     }
 
     @PostMapping("/" + CURRENT + "/tokens")
     public ResponseEntity<Void> renew(HttpServletRequest request) {
-        Tokens tokens = cookies.refreshToken(request)
+        Tokens tokens = cookies.getRefreshToken(request)
                 .flatMap(sessions::renew)
                 .orElseThrow(UnauthorizedException::new);
         return ResponseEntity.noContent().headers(cookies.create(tokens, request)).build();
@@ -67,7 +67,7 @@ public class SessionController {
 
     @DeleteMapping("/" + CURRENT)
     public ResponseEntity<Void> signOut(HttpServletRequest request) {
-        cookies.refreshToken(request).ifPresent(sessions::close);
+        cookies.getRefreshToken(request).ifPresent(sessions::close);
         return ResponseEntity.noContent().headers(cookies.expired(request)).build();
     }
 }

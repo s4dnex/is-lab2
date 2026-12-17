@@ -29,7 +29,7 @@ public class OwnershipGuard {
     }
 
     private boolean canModify(Owned target) {
-        UserPrincipal principal = currentUser.principal();
+        UserPrincipal principal = currentUser.getPrincipal();
         return principal.isAdmin() || target.getOwner().getId() == principal.getId();
     }
 }

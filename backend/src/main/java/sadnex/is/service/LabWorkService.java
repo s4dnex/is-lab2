@@ -82,7 +82,7 @@ public class LabWorkService {
     @Transactional(isolation = Isolation.SERIALIZABLE)
     public LabWorkResponse create(LabWorkRequest request) {
         LabWork labWork = new LabWork();
-        labWork.setOwner(currentUser.account());
+        labWork.setOwner(currentUser.getAccount());
         apply(request, labWork);
         checkName(request.name(), request.disciplineId(), null);
         labWorkRepository.saveAndFlush(labWork);

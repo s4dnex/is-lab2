@@ -48,11 +48,11 @@ public class SessionService {
 
     @Transactional(isolation = Isolation.REPEATABLE_READ)
     public Optional<Tokens> renew(String refreshToken) {
-        RefreshToken session = idOf(refreshToken).flatMap(refreshTokens::findById).orElse(null);
+        RefreshToken session = getId(refreshToken).flatMap(refreshTokens::findById).orElse(null);
         if (session == null || session.getExpiresAt().isBefore(Instant.now())) {
             return Optional.empty();
         }
-        if (!session.getTokenHash().equals(hash(secretOf(refreshToken)))) {
+        if (!session.getTokenHash().equals(hash(getSecret(refreshToken)))) {
             log.warn("A used refresh token of user {} was presented, the session is revoked",
                     session.getUser().getId());
             refreshTokens.delete(session);
@@ -63,7 +63,7 @@ public class SessionService {
 
     @Transactional
     public void close(String refreshToken) {
-        idOf(refreshToken).ifPresent(refreshTokens::revoke);
+        getId(refreshToken).ifPresent(refreshTokens::revoke);
     }
 
     @Scheduled(fixedRate = 1, timeUnit = TimeUnit.HOURS)
@@ -82,7 +82,7 @@ public class SessionService {
         return new Tokens(accessTokens.issue(principal), session.getId() + "." + secret);
     }
 
-    private static Optional<UUID> idOf(String refreshToken) {
+    private static Optional<UUID> getId(String refreshToken) {
         try {
             return Optional.of(UUID.fromString(refreshToken.substring(0, Math.max(0, refreshToken.indexOf('.')))));
         } catch (IllegalArgumentException e) {
@@ -90,7 +90,7 @@ public class SessionService {
         }
     }
 
-    private static String secretOf(String refreshToken) {
+    private static String getSecret(String refreshToken) {
         return refreshToken.substring(refreshToken.indexOf('.') + 1);
     }
 

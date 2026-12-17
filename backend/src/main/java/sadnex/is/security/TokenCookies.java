@@ -22,11 +22,11 @@ public class TokenCookies {
 
     private final JwtProperties properties;
 
-    public Optional<String> accessToken(HttpServletRequest request) {
+    public Optional<String> getAccessToken(HttpServletRequest request) {
         return read(ACCESS, request);
     }
 
-    public Optional<String> refreshToken(HttpServletRequest request) {
+    public Optional<String> getRefreshToken(HttpServletRequest request) {
         return read(REFRESH, request);
     }
 

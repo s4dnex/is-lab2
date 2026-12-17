@@ -26,7 +26,7 @@ public class ImportService {
     private final CurrentUser currentUser;
 
     public ImportOperationResponse importFile(MultipartFile upload) {
-        UserPrincipal principal = currentUser.principal();
+        UserPrincipal principal = currentUser.getPrincipal();
         long operationId = history.start(principal.getId(), upload.getOriginalFilename());
         try {
             ImportFileRequest file = reader.read(decoder.decode(upload.getBytes()));

@@ -54,7 +54,7 @@ public class LocationService {
     @Transactional
     public LocationResponse create(LocationRequest request) {
         Location location = new Location();
-        location.setOwner(currentUser.account());
+        location.setOwner(currentUser.getAccount());
         mapper.apply(request, location);
         locationRepository.saveAndFlush(location);
         LocationResponse response = mapper.toResponse(location);

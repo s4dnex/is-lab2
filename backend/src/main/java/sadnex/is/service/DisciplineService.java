@@ -54,7 +54,7 @@ public class DisciplineService {
     @Transactional(isolation = Isolation.SERIALIZABLE)
     public DisciplineResponse create(DisciplineRequest request) {
         Discipline discipline = new Discipline();
-        discipline.setOwner(currentUser.account());
+        discipline.setOwner(currentUser.getAccount());
         mapper.apply(request, discipline);
         checkName(request.name(), null);
         disciplineRepository.saveAndFlush(discipline);

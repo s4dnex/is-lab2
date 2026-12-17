@@ -22,7 +22,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
-        cookies.accessToken(request).ifPresent(this::authenticate);
+        cookies.getAccessToken(request).ifPresent(this::authenticate);
         filterChain.doFilter(request, response);
     }
 

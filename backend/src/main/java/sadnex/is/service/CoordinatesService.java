@@ -46,7 +46,7 @@ public class CoordinatesService {
     @Transactional
     public CoordinatesResponse create(CoordinatesRequest request) {
         Coordinates coordinates = new Coordinates();
-        coordinates.setOwner(currentUser.account());
+        coordinates.setOwner(currentUser.getAccount());
         mapper.apply(request, coordinates);
         coordinatesRepository.saveAndFlush(coordinates);
         CoordinatesResponse response = mapper.toResponse(coordinates);

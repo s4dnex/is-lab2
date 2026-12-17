@@ -83,7 +83,7 @@ public class ImportFileReader {
             throw new ImportFileException("The data in the QR code is not valid JSON (line "
                     + e.getLocation().getLineNr() + ", column " + e.getLocation().getColumnNr() + ")");
         } catch (JacksonException e) {
-            String path = pathOf(e);
+            String path = getPath(e);
             throw new ImportFileException("The file has 1 error(s), nothing was imported",
                     List.of(new FieldErrorResponse(path.isEmpty() ? "file" : path, describe(e))));
         }
@@ -93,7 +93,7 @@ public class ImportFileReader {
         return file;
     }
 
-    private static String pathOf(JacksonException e) {
+    private static String getPath(JacksonException e) {
         StringBuilder path = new StringBuilder();
         for (JacksonException.Reference reference : e.getPath()) {
             if (reference.getPropertyName() != null) {
@@ -129,10 +129,10 @@ public class ImportFileReader {
     }
 
     public static final Comparator<FieldErrorResponse> BY_RECORD = Comparator
-            .comparingInt((FieldErrorResponse error) -> recordIndex(error.field()))
+            .comparingInt((FieldErrorResponse error) -> getRecordIndex(error.field()))
             .thenComparing(FieldErrorResponse::field);
 
-    private static int recordIndex(String path) {
+    private static int getRecordIndex(String path) {
         Matcher matcher = RECORD_INDEX.matcher(path);
         return matcher.find() ? Integer.parseInt(matcher.group(1)) : -1;
     }

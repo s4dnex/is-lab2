@@ -65,11 +65,11 @@ public class LabWorkOperationsRepository {
         try {
             function.getSingleResult();
         } catch (RuntimeException e) {
-            throw messageRaisedByFunction(e).<RuntimeException>map(ConflictException::new).orElse(e);
+            throw getMessageRaisedByFunction(e).<RuntimeException>map(ConflictException::new).orElse(e);
         }
     }
 
-    private static Optional<String> messageRaisedByFunction(Throwable failure) {
+    private static Optional<String> getMessageRaisedByFunction(Throwable failure) {
         for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
             if (cause instanceof PSQLException sqlException
                     && RAISED_BY_FUNCTION.equals(sqlException.getSQLState())
