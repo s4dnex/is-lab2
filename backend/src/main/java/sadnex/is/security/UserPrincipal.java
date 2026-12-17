@@ -30,6 +30,10 @@ public final class UserPrincipal implements UserDetails, CredentialsContainer {
         return new UserPrincipal(user.getId(), user.getUsername(), user.getRole(), user.getPasswordHash());
     }
 
+    public static UserPrincipal of(long id, String username, Role role) {
+        return new UserPrincipal(id, username, role, null);
+    }
+
     public boolean isAdmin() {
         return role == Role.ADMIN;
     }

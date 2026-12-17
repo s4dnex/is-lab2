@@ -1,18 +1,12 @@
 package sadnex.is.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.context.SecurityContextHolderStrategy;
-import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
-import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,9 +16,13 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 import sadnex.is.dto.request.SessionRequest;
 import sadnex.is.dto.response.UserResponse;
+import sadnex.is.exception.UnauthorizedException;
 import sadnex.is.mapper.UserMapper;
 import sadnex.is.security.CurrentUser;
+import sadnex.is.security.TokenCookies;
+import sadnex.is.security.Tokens;
 import sadnex.is.security.UserPrincipal;
+import sadnex.is.service.SessionService;
 
 @RestController
 @RequestMapping(SessionController.PATH)
@@ -34,30 +32,24 @@ public class SessionController {
 
     private static final String CURRENT = "current";
 
-    private final SecurityContextHolderStrategy contextHolder = SecurityContextHolder.getContextHolderStrategy();
-    private final SecurityContextLogoutHandler logoutHandler = new SecurityContextLogoutHandler();
-
     private final AuthenticationManager authenticationManager;
-    private final SecurityContextRepository securityContextRepository;
+    private final SessionService sessions;
+    private final TokenCookies cookies;
     private final CurrentUser currentUser;
     private final UserMapper mapper;
 
     @PostMapping
     public ResponseEntity<UserResponse> signIn(@Valid @RequestBody SessionRequest credentials,
                                                HttpServletRequest request,
-                                               HttpServletResponse response,
                                                UriComponentsBuilder uri) {
         Authentication authentication = authenticationManager.authenticate(
                 UsernamePasswordAuthenticationToken.unauthenticated(credentials.username(), credentials.password()));
-        if (request.getSession(false) != null) {
-            request.changeSessionId();
-        }
-        SecurityContext context = contextHolder.createEmptyContext();
-        context.setAuthentication(authentication);
-        contextHolder.setContext(context);
-        securityContextRepository.saveContext(context, request, response);
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        cookies.refreshToken(request).ifPresent(sessions::close);
+        Tokens tokens = sessions.open(principal);
         return ResponseEntity.created(uri.path(PATH + "/" + CURRENT).build().toUri())
-                .body(mapper.toResponse((UserPrincipal) authentication.getPrincipal()));
+                .headers(cookies.create(tokens, request))
+                .body(mapper.toResponse(principal));
     }
 
     @GetMapping("/" + CURRENT)
@@ -65,9 +57,17 @@ public class SessionController {
         return mapper.toResponse(currentUser.principal());
     }
 
+    @PostMapping("/" + CURRENT + "/tokens")
+    public ResponseEntity<Void> renew(HttpServletRequest request) {
+        Tokens tokens = cookies.refreshToken(request)
+                .flatMap(sessions::renew)
+                .orElseThrow(UnauthorizedException::new);
+        return ResponseEntity.noContent().headers(cookies.create(tokens, request)).build();
+    }
+
     @DeleteMapping("/" + CURRENT)
-    public ResponseEntity<Void> signOut(HttpServletRequest request, HttpServletResponse response) {
-        logoutHandler.logout(request, response, contextHolder.getContext().getAuthentication());
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<Void> signOut(HttpServletRequest request) {
+        cookies.refreshToken(request).ifPresent(sessions::close);
+        return ResponseEntity.noContent().headers(cookies.expired(request)).build();
     }
 }
