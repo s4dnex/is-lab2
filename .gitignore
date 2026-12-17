@@ -370,3 +370,6 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+# JMeter results
+jmeter/results.jtl
+jmeter/report/

@@ -1,0 +1,145 @@
+{
+  "format" : "labwork-import",
+  "version" : 1,
+  "labWorks" : [ {
+    "name" : "Imported lab 0",
+    "coordinates" : {
+      "x" : 10,
+      "y" : 0
+    },
+    "description" : "Imported from a QR code, record 0",
+    "difficulty" : "INSANE",
+    "discipline" : {
+      "name" : "Sample discipline 0",
+      "selfStudyHours" : 72,
+      "labsCount" : 4
+    },
+    "minimalPoint" : 10.5,
+    "author" : {
+      "name" : "Author 0",
+      "eyeColor" : "GREEN",
+      "hairColor" : "BLACK",
+      "location" : {
+        "x" : 59.957,
+        "y" : 30.308,
+        "z" : 12.5,
+        "name" : "Kronverksky 49"
+      },
+      "birthday" : "2003-04-12",
+      "weight" : 60,
+      "passportID" : "SAMPLE-PASSPORT-0"
+    }
+  }, {
+    "name" : "Imported lab 1",
+    "coordinates" : {
+      "x" : 11,
+      "y" : 1
+    },
+    "description" : "Imported from a QR code, record 1",
+    "difficulty" : "INSANE",
+    "discipline" : {
+      "name" : "Sample discipline 1",
+      "selfStudyHours" : 72,
+      "labsCount" : 4
+    },
+    "minimalPoint" : 11.5,
+    "author" : {
+      "name" : "Author 1",
+      "eyeColor" : "GREEN",
+      "hairColor" : "BLACK",
+      "location" : {
+        "x" : 59.957,
+        "y" : 30.308,
+        "z" : 12.5,
+        "name" : "Kronverksky 49"
+      },
+      "birthday" : "2003-04-12",
+      "weight" : 61,
+      "passportID" : "SAMPLE-PASSPORT-1"
+    }
+  }, {
+    "name" : "Imported lab 2",
+    "coordinates" : {
+      "x" : 12,
+      "y" : 2
+    },
+    "description" : "Imported from a QR code, record 2",
+    "difficulty" : "INSANE",
+    "discipline" : {
+      "name" : "Sample discipline 2",
+      "selfStudyHours" : 72,
+      "labsCount" : 4
+    },
+    "minimalPoint" : 12.5,
+    "author" : {
+      "name" : "Author 2",
+      "eyeColor" : "GREEN",
+      "hairColor" : "BLACK",
+      "location" : {
+        "x" : 59.957,
+        "y" : 30.308,
+        "z" : 12.5,
+        "name" : "Kronverksky 49"
+      },
+      "birthday" : "2003-04-12",
+      "weight" : 62,
+      "passportID" : "SAMPLE-PASSPORT-2"
+    }
+  }, {
+    "name" : "Imported lab 3",
+    "coordinates" : {
+      "x" : 13,
+      "y" : 3
+    },
+    "description" : "Imported from a QR code, record 3",
+    "difficulty" : "INSANE",
+    "discipline" : {
+      "name" : "Sample discipline 3",
+      "selfStudyHours" : 72,
+      "labsCount" : 4
+    },
+    "minimalPoint" : 13.5,
+    "author" : {
+      "name" : "Author 3",
+      "eyeColor" : "GREEN",
+      "hairColor" : "BLACK",
+      "location" : {
+        "x" : 59.957,
+        "y" : 30.308,
+        "z" : 12.5,
+        "name" : "Kronverksky 49"
+      },
+      "birthday" : "2003-04-12",
+      "weight" : 63,
+      "passportID" : "SAMPLE-PASSPORT-3"
+    }
+  }, {
+    "name" : "Imported lab 4",
+    "coordinates" : {
+      "x" : 14,
+      "y" : 4
+    },
+    "description" : "Imported from a QR code, record 4",
+    "difficulty" : "INSANE",
+    "discipline" : {
+      "name" : "Sample discipline 4",
+      "selfStudyHours" : 72,
+      "labsCount" : 4
+    },
+    "minimalPoint" : 14.5,
+    "author" : {
+      "name" : "Author 4",
+      "eyeColor" : "GREEN",
+      "hairColor" : "BLACK",
+      "location" : {
+        "x" : 59.957,
+        "y" : 30.308,
+        "z" : 12.5,
+        "name" : "Kronverksky 49"
+      },
+      "birthday" : "2003-04-12",
+      "weight" : 64,
+      "passportID" : "SAMPLE-PASSPORT-4"
+    }
+  } ]
+}
